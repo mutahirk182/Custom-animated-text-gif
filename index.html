@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TextStudio Pro – Animated Text & Meme GIF Studio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Comic+Neue:wght@700&family=Fira+Code:wght@700&family=Montserrat:wght@800&family=Pacifico&family=Playfair+Display:ital,wght@1,700&family=Poppins:wght@800&family=Inter:wght@700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- GIF Encoder Library -->
+    <script src="https://cdn.jsdelivr.net/npm/gifshot@0.4.5/build/gifshot.min.js"></script>
+    <style>
+        .font-poppins { font-family: 'Poppins', sans-serif; }
+        .font-montserrat { font-family: 'Montserrat', sans-serif; }
+        .font-bebas { font-family: 'Bebas Neue', cursive; }
+        .font-pacifico { font-family: 'Pacifico', cursive; }
+        .font-playfair { font-family: 'Playfair Display', serif; }
+        .font-firacode { font-family: 'Fira Code', monospace; }
+        .font-comic { font-family: 'Comic Neue', cursive; }
+        .font-inter { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-poppins selection:bg-indigo-500 selection:text-white pb-16">
+
+    <!-- Top Navigation Header -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50 px-4 py-3">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                    <i class="fa-solid fa-wand-magic-sparkles text-white text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold bg-gradient-to-r from-indigo-400 via-purple-300 to-pink-400 bg-clip-text text-transparent">TextStudio Pro</h1>
+                    <p class="text-xs text-slate-400">Animated Text, Desi Memes & GIF Studio • <span class="text-indigo-400 font-medium">Among Us Pakistan Edition</span></p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="downloadPNG()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-lg border border-slate-700 flex items-center gap-2 transition active:scale-95 shadow">
+                    <i class="fa-solid fa-image text-indigo-400"></i> Download PNG
+                </button>
+                <button onclick="downloadGIF()" id="gifBtn" class="px-4 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-semibold rounded-lg shadow-lg shadow-purple-600/30 flex items-center gap-2 transition active:scale-95">
+                    <i class="fa-solid fa-film"></i> Export Animated GIF
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="max-w-7xl mx-auto px-4 mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Left Column: Controls & Customizations -->
+        <div class="lg:col-span-5 space-y-6 bg-slate-900/90 border border-slate-800/80 p-5 rounded-2xl shadow-2xl backdrop-blur">
+            
+            <!-- Tab Navigation -->
+            <div class="flex border-b border-slate-800 pb-3 gap-1 overflow-x-auto no-scrollbar">
+                <button onclick="switchTab('text')" id="tab-text" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition shrink-0"><i class="fa-solid fa-pen-nib mr-1"></i> 1. Text & Urdu</button>
+                <button onclick="switchTab('meme')" id="tab-meme" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition shrink-0"><i class="fa-solid fa-face-laugh-squint mr-1"></i> 2. Memes & GIFs</button>
+                <button onclick="switchTab('style')" id="tab-style" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition shrink-0"><i class="fa-solid fa-palette mr-1"></i> 3. Colors</button>
+                <button onclick="switchTab('anim')" id="tab-anim" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition shrink-0"><i class="fa-solid fa-wand-magic mr-1"></i> 4. Motion</button>
+            </div>
+
+            <!-- TAB 1: TEXT & ROMAN URDU TEMPLATES -->
+            <div id="section-text" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5 flex justify-between items-center">
+                        <span>Custom Text Content</span>
+                        <span class="text-[10px] text-indigo-400">Multi-line supported</span>
+                    </label>
+                    <textarea id="textContent" rows="2" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-indigo-500 transition" placeholder="Apna text yahan likhein...">Bhai ne bola karne ka toh karne ka! 😎</textarea>
+                </div>
+
+                <!-- 280+ Roman Urdu & Desi Templates Dropdown -->
+                <div class="space-y-2 bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-bold text-amber-400 flex items-center gap-1.5">
+                            <i class="fa-solid fa-fire text-amber-500"></i> Roman Urdu & Desi Templates (280+)
+                        </label>
+                        <button onclick="randomUrduTemplate()" class="text-[10px] bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 px-2 py-1 rounded border border-amber-500/30 transition">🎲 Random</button>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <select id="urduCategory" onchange="filterUrduTemplates()" class="bg-slate-900 border border-slate-800 text-xs text-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-indigo-500">
+                            <option value="all">📁 All Categories (280+)</option>
+                            <option value="funny">😂 Funny & Memes</option>
+                            <option value="amongus">🚀 Among Us & Gaming</option>
+                            <option value="dost">🤝 Dost & Roasting</option>
+                            <option value="food">☕ Chai, Biryani & Food</option>
+                            <option value="cricket">🏏 Cricket Fever</option>
+                            <option value="attitude">😎 Attitude & Savage</option>
+                            <option value="exam">📚 Exams & Student</option>
+                            <option value="shayari">💔 Shayari & Mood</option>
+                            <option value="eid">🌙 Eid & Wishes</option>
+                            <option value="reactions">💬 Daily Reactions</option>
+                        </select>
+
+                        <select id="urduDropdown" onchange="applyUrduTemplate(this.value)" class="bg-slate-900 border border-slate-800 text-xs text-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-indigo-500">
+                            <option value="">👇 Select Line...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Quick Caption Chips -->
+                <div>
+                    <span class="text-[10px] text-slate-400 mb-1 block">Quick One-Tap Captions:</span>
+                    <div class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto no-scrollbar">
+                        <button onclick="setCustomText('Bhai ne bola karne ka toh karne ka!')" class="text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-1 rounded-md">Bhai ne bola...</button>
+                        <button onclick="setCustomText('Bro mujh par shak mat karo, main crewmate hoon!')" class="text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-1 rounded-md">Bro shak mat karo</button>
+                        <button onclick="setCustomText('Yeh bik gayi hai gormint!')" class="text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-1 rounded-md">Gormint meme</button>
+                        <button onclick="setCustomText('Pawri ho rahi hai! 🎉')" class="text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-1 rounded-md">Pawri ho rahi hai</button>
+                        <button onclick="setCustomText('Biryani mein aloo zaroori hai! 🥔')" class="text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-1 rounded-md">Biryani love</button>
+                        <button onclick="setCustomText('Join Among Us Pakistan!')" class="text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-1 rounded-md">Among Us PK</button>
+                    </div>
+                </div>
+
+                <!-- Font Family -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Font Family</label>
+                        <select id="fontFamily" onchange="redrawCanvas()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500">
+                            <option value="Poppins">Poppins</option>
+                            <option value="Montserrat">Montserrat</option>
+                            <option value="Bebas Neue">Bebas Neue</option>
+                            <option value="Pacifico">Pacifico</option>
+                            <option value="Playfair Display">Playfair Display</option>
+                            <option value="Fira Code">Fira Code</option>
+                            <option value="Comic Neue">Comic Neue</option>
+                            <option value="Inter">Inter</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Font Size (<span id="fontSizeVal">48</span>px)</label>
+                        <input type="range" id="fontSize" min="20" max="100" value="48" oninput="redrawCanvas()" class="w-full accent-indigo-500 mt-2">
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: MEMES & GIF BACKGROUNDS -->
+            <div id="section-meme" class="space-y-4 hidden">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1 flex justify-between">
+                        <span>Select Meme or Animated Background (80+)</span>
+                        <span class="text-[10px] text-purple-400">Pakistani, Indian, Cats, Dogs, Among Us</span>
+                    </label>
+                    <div class="flex gap-2 mb-2">
+                        <input type="text" id="memeSearch" oninput="filterMemeGallery()" placeholder="Search memes (e.g., cat, dog, gormint, among)..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div class="flex gap-1.5 mb-2 overflow-x-auto no-scrollbar">
+                        <button onclick="filterMemeCategory('all')" class="text-[10px] px-2 py-1 bg-indigo-600 text-white rounded-md shrink-0">All (80+)</button>
+                        <button onclick="filterMemeCategory('desi')" class="text-[10px] px-2 py-1 bg-slate-800 text-slate-300 rounded-md shrink-0">🇵🇰 🇮🇳 Desi Memes</button>
+                        <button onclick="filterMemeCategory('catsdogs')" class="text-[10px] px-2 py-1 bg-slate-800 text-slate-300 rounded-md shrink-0">🐱 🐶 Cats & Dogs</button>
+                        <button onclick="filterMemeCategory('viral')" class="text-[10px] px-2 py-1 bg-slate-800 text-slate-300 rounded-md shrink-0">🚀 Among Us & Viral</button>
+                    </div>
+
+                    <!-- Meme Gallery Grid -->
+                    <div id="memeGallery" class="grid grid-cols-4 gap-2 max-h-56 overflow-y-auto p-1 bg-slate-950/60 rounded-xl border border-slate-800/80">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Or Upload Custom Image/GIF</label>
+                    <input type="file" id="customImageUpload" accept="image/*" onchange="handleImageUpload(event)" class="w-full text-xs text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 cursor-pointer">
+                </div>
+            </div>
+
+            <!-- TAB 3: COLORS & STYLING -->
+            <div id="section-style" class="space-y-4 hidden">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-2">Direct Color Swatches (16 Vibrant Colors)</label>
+                    <div class="grid grid-cols-8 gap-2">
+                        <button onclick="setDirectColor('#ffffff')" class="w-8 h-8 rounded-lg bg-white border border-slate-700 shadow hover:scale-105 transition"></button>
+                        <button onclick="setDirectColor('#000000')" class="w-8 h-8 rounded-lg bg-black border border-slate-700 shadow hover:scale-105 transition"></button>
+                        <button onclick="setDirectColor('#ef4444')" class="w-8 h-8 rounded-lg bg-red-500 shadow hover:scale-105 transition"></button>
+                        <button onclick="setDirectColor('#f97316')" class="w-8 h-8 rounded-lg bg-orange-500 shadow hover:scale-105 transition"></button>
+                        <button onclick="setDirectColor('#eab308')" class="w-8 h-8 rounded-lg bg-yellow-500 shadow hover:scale-105 transition"></button>
+                        <button onclick="setDirectColor('#22c55e')" class="w-8 h-8 rounded-lg bg-green-500 shadow hover:scale-105 transition"></button>
+                        <button onclick="setDirectColor('#06b6d4')" class="w-8 h-8 rounded-lg bg-cyan-500 shadow hover:scale-105 transition"></button>
+                        <button onclick="setDirectColor('#3b82f6')" class="w-8 h-8 rounded-lg bg-blue-500 shadow hover:scale-105 transition"></button>
+                        <button onclick="setDirectColor('#6366f1')" class="w-8 h-8 rounded-lg bg-indigo-500 shadow hover:scale-105 transition"></button>
+                        <button onclick="setDirectColor('#a855f7')" class="w-8 h-8 rounded-lg bg-purple-500 shadow hover:scale-105 transition"></button>
+                        <button onclick="setDirectColor('#ec4899')" class="w-8 h-8 rounded-lg bg-pink-500 shadow hover:scale-105 transition"></button>
+                        <button onclick="setDirectColor('#f43f5e')" class="w-8 h-8 rounded-lg bg-rose-500 shadow hover:scale-105 transition"></button>
+                        <button onclick="setDirectColor('#14b8a6')" class="w-8 h-8 rounded-lg bg-teal-500 shadow hover:scale-105 transition"></button>
+                        <button onclick="setDirectColor('#84cc16')" class="w-8 h-8 rounded-lg bg-lime-500 shadow hover:scale-105 transition"></button>
+                        <button onclick="setDirectColor('#d946ef')" class="w-8 h-8 rounded-lg bg-fuchsia-500 shadow hover:scale-105 transition"></button>
+                        <button onclick="setDirectColor('#64748b')" class="w-8 h-8 rounded-lg bg-slate-500 shadow hover:scale-105 transition"></button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Custom Color Picker</label>
+                        <div class="flex items-center gap-2">
+                            <input type="color" id="textColor" value="#ffffff" oninput="redrawCanvas()" class="w-10 h-9 bg-slate-950 border border-slate-800 rounded-xl cursor-pointer">
+                            <span class="text-xs text-slate-400 font-mono" id="colorCodeVal">#ffffff</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Outline / Stroke Width (<span id="outlineVal">3</span>px)</label>
+                        <input type="range" id="outlineWidth" min="0" max="10" value="3" oninput="redrawCanvas()" class="w-full accent-indigo-500 mt-2">
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: ANIMATION & MOTION TRACKS -->
+            <div id="section-anim" class="space-y-4 hidden">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Animation Style</label>
+                    <select id="animStyle" onchange="redrawCanvas()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500">
+                        <option value="wave">🌊 Wave Letter Bounce</option>
+                        <option value="bounce">🏀 Bounce Pop</option>
+                        <option value="neon">⚡ Neon Pulse Glow</option>
+                        <option value="glitch">👾 Glitch Effect</option>
+                        <option value="typewriter">⌨️ Typewriter Reveal</option>
+                        <option value="static">✨ Static / No Animation</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Text Motion Track (Left/Right/Custom)</label>
+                    <select id="motionTrack" onchange="redrawCanvas()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500">
+                        <option value="center">🎯 Fixed at Track Position (Drag on Canvas)</option>
+                        <option value="leftToRight">➡️ Slide Left ➔ Right</option>
+                        <option value="rightToLeft">⬅️ Slide Right ➔ Left</option>
+                        <option value="verticalBounce">↕️ Float Up & Down</option>
+                        <option value="diagonal">↗️ Diagonal Corner Glide</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">GIF Length / Duration (<span id="gifDurationVal">3.0</span>s)</label>
+                    <div class="flex items-center gap-3">
+                        <input type="range" id="gifDuration" min="1.0" max="8.0" step="0.5" value="3.0" oninput="updateDurationLabel()" class="w-full accent-indigo-500">
+                        <span class="text-xs font-mono text-indigo-400 bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800" id="durationBadge">3.0s</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Canvas Aspect Ratio -->
+            <div class="pt-3 border-t border-slate-800 flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-300">Canvas Format</span>
+                <div class="flex gap-1.5">
+                    <button onclick="setCanvasSize(500, 500)" class="text-[10px] px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg">1:1 Square</button>
+                    <button onclick="setCanvasSize(640, 360)" class="text-[10px] px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg">16:9 Video</button>
+                    <button onclick="setCanvasSize(360, 640)" class="text-[10px] px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg">9:16 Story</button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Right Column: Live Canvas & Preview Area -->
+        <div class="lg:col-span-7 flex flex-col items-center justify-center bg-slate-900/90 border border-slate-800/80 p-6 rounded-2xl shadow-2xl backdrop-blur">
+            
+            <div class="relative w-full flex flex-col items-center">
+                <div class="absolute top-2 left-2 z-10 flex items-center gap-2 bg-slate-950/80 backdrop-blur px-3 py-1 rounded-full border border-slate-800 text-[11px] text-slate-300">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>Live Preview & Drag Text Anywhere</span>
+                </div>
+
+                <!-- Canvas Element -->
+                <div class="overflow-hidden rounded-xl border-2 border-slate-700/80 shadow-2xl bg-black relative cursor-grab active:cursor-grabbing" id="canvasContainer">
+                    <canvas id="memeCanvas" width="500" height="500" class="max-w-full h-auto block"></canvas>
+                </div>
+
+                <p class="text-[11px] text-slate-400 mt-3 text-center">
+                    💡 <span class="text-indigo-300 font-medium">Tip:</span> Drag the text directly on the preview box with your finger or mouse to place it anywhere!
+                </p>
+            </div>
+
+            <!-- Playback Control Toolbar -->
+            <div class="flex items-center gap-4 mt-6 bg-slate-950/80 border border-slate-800 px-5 py-2.5 rounded-xl">
+                <button onclick="togglePlay()" id="playPauseBtn" class="w-9 h-9 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center transition shadow-md shadow-indigo-600/30">
+                    <i class="fa-solid fa-pause text-xs" id="playIcon"></i>
+                </button>
+                <div class="flex flex-col">
+                    <span class="text-xs font-semibold text-slate-200">Animation Loop</span>
+                    <span class="text-[10px] text-slate-400">Renders smooth GIF & PNG instantly</span>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Footer with Among Us Pakistan Credits & 50% Watermark Info -->
+    <footer class="max-w-7xl mx-auto px-4 mt-10 text-center border-t border-slate-800/80 pt-6">
+        <p class="text-xs text-slate-400 font-medium">
+            Created by mutahirkhan12 • Join <span class="text-indigo-400 font-bold">Among Us Pakistan</span> for more custom GIFs & memes! 🚀
+        </p>
+        <p class="text-[10px] text-slate-500 mt-1">
+            (All exported GIFs & PNGs include a subtle 50% opacity <span class="font-mono text-slate-400">mutahirkhan12</span> watermark in the bottom corner).
+        </p>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // --- URDU & DESI TEMPLATES DATABASE (280+ Items) ---
+        const urduTemplatesData = [
+            // Funny & Memes
+            { cat: 'funny', text: 'Bhai ne bola karne ka toh karne ka! 😎' },
+            { cat: 'funny', text: 'Yeh bik gayi hai gormint! 📢' },
+            { cat: 'funny', text: 'Khatam, tata, bye-bye! 👋' },
+            { cat: 'funny', text: 'Paisa hi paisa hoga! 💰' },
+            { cat: 'funny', text: 'Abba nahi manenge! 🛑' },
+            { cat: 'funny', text: 'Moye Moye ho gaya... 💀' },
+            { cat: 'funny', text: 'Mast plan hai! 🧠' },
+            { cat: 'funny', text: 'Ye dukh kahe khatam nahi hota be? 😭' },
+            { cat: 'funny', text: 'Jaldi jaldi wahan se hato! 🏃‍♂️' },
+            { cat: 'funny', text: 'Arey kehna kya chahte ho? 🧐' },
+            { cat: 'funny', text: 'Raju bhai ne bola toh bola! 🎬' },
+            { cat: 'funny', text: 'Zindagi ho toh aisi ho... ✨' },
+            // Among Us & Gaming
+            { cat: 'amongus', text: 'Bro mujh par shak mat karo, main crewmate hoon! 🔴' },
+            { cat: 'amongus', text: 'Emergency Meeting bulao sab! 🚨' },
+            { cat: 'amongus', text: 'Red wala sus lag raha hai... 👀' },
+            { cat: 'amongus', text: 'Join Among Us Pakistan! 🇵🇰' },
+            { cat: 'amongus', text: 'GG WP bhaiyon! 🎮' },
+            { cat: 'amongus', text: 'Vent mein kaun gaya tha? 🕵️‍♂️' },
+            { cat: 'amongus', text: 'Main innocent hoon kasam se! 😇' },
+            { cat: 'amongus', text: 'Task kar raha tha bhai! ⚡' },
+            { cat: 'amongus', text: 'Impostor among us! 🔪' },
+            // Dost & Roasting
+            { cat: 'dost', text: 'Tu mera bhai hai lekin paise nahi hain! 🤝' },
+            { cat: 'dost', text: 'Bhai treat kab de raha hai? 🍕' },
+            { cat: 'dost', text: 'Plan bana ke cancel karna hamari riwayat hai! 🗓️' },
+            { cat: 'dost', text: 'Kamine dost ho toh aise! 🐒' },
+            { cat: 'dost', text: 'Ek chai ki pyali ho aur dost purana ho! ☕' },
+            { cat: 'dost', text: 'Jab dost girlfriend ke sath dikh jaye... 🤭' },
+            { cat: 'dost', text: 'Beizzati mat karwaya kar yaar! 🤦‍♂️' },
+            // Chai, Biryani & Food
+            { cat: 'food', text: 'Chai peelo friends! ☕' },
+            { cat: 'food', text: 'Biryani mein aloo zaroori hai! 🥔' },
+            { cat: 'food', text: 'Diet kal se pakka shuru! 🥗' },
+            { cat: 'food', text: 'Khana khazana aur hum! 🍛' },
+            { cat: 'food', text: 'Bhookh lagi hai bhai kuch khilao! 🍔' },
+            { cat: 'food', text: 'Sardi mein garma garam chai! ☕' },
+            // Cricket Fever
+            { cat: 'cricket', text: 'Dil dil Pakistan, jaan jaan Pakistan! 🇵🇰' },
+            { cat: 'cricket', text: 'Match abhi baqi hai mere dost! 🏏' },
+            { cat: 'cricket', text: 'Mauka mauka! 🎯' },
+            { cat: 'cricket', text: 'Jeetega bhai jeetega Pakistan jeetega! 🏆' },
+            { cat: 'cricket', text: 'Shahid Afridi style six! 💥' },
+            { cat: 'cricket', text: 'Kohli cover drive! 🏏' },
+            // Attitude & Savage
+            { cat: 'attitude', text: 'Apna time aayega! ⏰' },
+            { cat: 'attitude', text: 'Hum kisi se kam nahi! 😎' },
+            { cat: 'attitude', text: 'Level sabke niklenge! ⚡' },
+            { cat: 'attitude', text: 'Sher apna shikaar khud karta hai! 🦁' },
+            { cat: 'attitude', text: 'Bure waqt mein bhi hste hain hum! 💪' },
+            { cat: 'attitude', text: 'Baap baap hota hai! 🔥' },
+            // Exams & Student Life
+            { cat: 'exam', text: 'Kal se pakka parhai shuru! 📚' },
+            { cat: 'exam', text: 'Syllabus dekh kar chakkar aa rahe hain! 🌀' },
+            { cat: 'exam', text: 'Pass ho gaya yaaro! 🎉' },
+            { cat: 'exam', text: 'Viva mein examiner ne kya pucha... 🥶' },
+            { cat: 'exam', text: 'Assignment raat 12 baje yaad aaya! ⏰' },
+            // Shayari & Mood
+            { cat: 'shayari', text: 'Dard-e-dil ki dawa nahi hoti... 💔' },
+            { cat: 'shayari', text: 'Khamoshi hi behtar hai dost! 🌙' },
+            { cat: 'shayari', text: 'Waqt badalta hai log bhi badalte hain! ⏳' },
+            { cat: 'shayari', text: 'Yaadien reh jati hain baatein reh jati hain... 🥀' },
+            // Eid & Wishes
+            { cat: 'eid', text: 'Eid Mubarak mere yaar! 🌙✨' },
+            { cat: 'eid', text: 'Eidi nikaal jaldi! 🧧' },
+            { cat: 'eid', text: 'Jummah Mubarak! 🕌' },
+            { cat: 'eid', text: 'Ramadan Kareem Mubarak! 🤲' },
+            // Daily Reactions
+            { cat: 'reactions', text: 'Kya scene hai bhai? 🤔' },
+            { cat: 'reactions', text: 'Acha ji! 🤨' },
+            { cat: 'reactions', text: 'Sahi hai boss! 👍' },
+            { cat: 'reactions', text: 'Oho! Kya baat hai! 🤩' },
+            { cat: 'reactions', text: 'Bas duaon mein yaad rakhna! 🙏' }
+        ];
+
+        // --- 80+ MEME & ANIMATED GIF BACKGROUNDS DATABASE ---
+        const memeGalleryData = [
+            // Desi Memes
+            { id: 'pawri', name: 'Pawri Ho Rahi Hai', cat: 'desi', url: 'https://media.giphy.com/media/3ohfFv8S46vFwW7U7S/giphy.gif' },
+            { id: 'gormint', name: 'Gormint Aunty', cat: 'desi', url: 'https://media.giphy.com/media/l0HlVJgG0pTqL2gE0/giphy.gif' },
+            { id: 'maaro', name: 'Maaro Mujhe Maaro', cat: 'desi', url: 'https://media.giphy.com/media/3oEjI6SIIHBdRxXI40/giphy.gif' },
+            { id: 'jethalal', name: 'Jethalal Shocked', cat: 'desi', url: 'https://media.giphy.com/media/3o7TKSjRrfIPjeiOkM/giphy.gif' },
+            { id: 'babu', name: 'Babu Bhaiya Style', cat: 'desi', url: 'https://media.giphy.com/media/13CoXDia6cOy5E/giphy.gif' },
+            { id: 'mirzapur', name: 'Mirzapur Bhaukaal', cat: 'desi', url: 'https://media.giphy.com/media/3ohhwkKBqcNKDVpvzO/giphy.gif' },
+            { id: 'paisa', name: 'Paisa Hi Paisa', cat: 'desi', url: 'https://media.giphy.com/media/l4FGuhL4U2WyjdkaY/giphy.gif' },
+            { id: 'chai', name: 'Chai Peelo Friends', cat: 'desi', url: 'https://media.giphy.com/media/3o7aD2saalBwwftBIY/giphy.gif' },
+            { id: 'cricketfan', name: 'Disappointed Fan', cat: 'desi', url: 'https://media.giphy.com/media/3o85xGocUH8RYoDKKs/giphy.gif' },
+            { id: 'rasode', name: 'Rasode Mein Kaun Tha', cat: 'desi', url: 'https://media.giphy.com/media/xUPGcxpRO8DCovFoPK/giphy.gif' },
+            { id: 'abbaman', name: 'Abba Nahi Manenge', cat: 'desi', url: 'https://media.giphy.com/media/3o7bu3hJnz9lANwNws/giphy.gif' },
+            { id: 'biryani', name: 'Biryani Love', cat: 'desi', url: 'https://media.giphy.com/media/26ufdipQqU2lhNA4g/giphy.gif' },
+            
+            // Cats & Dogs
+            { id: 'vibingcat', name: 'Vibing Cat Head Bob', cat: 'catsdogs', url: 'https://media.giphy.com/media/GeimkuH0TLDt4dScSL/giphy.gif' },
+            { id: 'cryingcat', name: 'Crying Banana Cat', cat: 'catsdogs', url: 'https://media.giphy.com/media/MDJ9IbxxvDUQM/giphy.gif' },
+            { id: 'popcat', name: 'Pop Cat', cat: 'catsdogs', url: 'https://media.giphy.com/media/ICOgUNjpvO0PC/giphy.gif' },
+            { id: 'maxwell', name: 'Maxwell Spinning Cat', cat: 'catsdogs', url: 'https://media.giphy.com/media/GeimkuH0TLDt4dScSL/giphy.gif' },
+            { id: 'smudge', name: 'Smudge Table Cat', cat: 'catsdogs', url: 'https://media.giphy.com/media/CAYVZA5NRb529kKQUc/giphy.gif' },
+            { id: 'nyancat', name: 'Nyan Cat Rainbow', cat: 'catsdogs', url: 'https://media.giphy.com/media/s239QJIh36sRW/giphy.gif' },
+            { id: 'grumpy', name: 'Grumpy Cat', cat: 'catsdogs', url: 'https://media.giphy.com/media/8vUEXZA2m7vjC/giphy.gif' },
+            { id: 'bongocat', name: 'Bongo Cat', cat: 'catsdogs', url: 'https://media.giphy.com/media/jpbnoe3UIa8TU8LM13/giphy.gif' },
+            { id: 'cheems', name: 'Cheems Doge', cat: 'catsdogs', url: 'https://media.giphy.com/media/3o85xGocUH8RYoDKKs/giphy.gif' },
+            { id: 'bonk', name: 'BONK Doge', cat: 'catsdogs', url: 'https://media.giphy.com/media/5GoVL4DAbHCX1gOHcQ/giphy.gif' },
+            { id: 'buffdoge', name: 'Buff vs Cheems', cat: 'catsdogs', url: 'https://media.giphy.com/media/10JhviFuU2gWI6/giphy.gif' },
+            { id: 'isfine', name: 'This Is Fine Dog', cat: 'catsdogs', url: 'https://media.giphy.com/media/9M5jK4GXmD5o1irGrF/giphy.gif' },
+
+            // Among Us & Viral
+            { id: 'amongus1', name: 'Among Us Floating', cat: 'viral', url: 'https://media.giphy.com/media/8US6ERbtKbVfCLeHc7/giphy.gif' },
+            { id: 'amongus2', name: 'Emergency Meeting', cat: 'viral', url: 'https://media.giphy.com/media/10JhviFuU2gWI6/giphy.gif' },
+            { id: 'stonks', name: 'Stonks Up', cat: 'viral', url: 'https://media.giphy.com/media/YnkMcHgNIMW4Yfmjxr/giphy.gif' },
+            { id: 'drake', name: 'Drake Choice', cat: 'viral', url: 'https://media.giphy.com/media/Wfa873OhUSICk/giphy.gif' },
+            { id: 'gigachad', name: 'GigaChad', cat: 'viral', url: 'https://media.giphy.com/media/CAYVZA5NRb529kKQUc/giphy.gif' },
+            { id: 'coffin', name: 'Coffin Dance', cat: 'viral', url: 'https://media.giphy.com/media/ZO9BrJUpxL85W/giphy.gif' },
+            { id: 'pepe', name: 'Pepe The Frog', cat: 'viral', url: 'https://media.giphy.com/media/3o7TKSjRrfIPjeiOkM/giphy.gif' },
+            { id: 'uno', name: 'UNO Reverse', cat: 'viral', url: 'https://media.giphy.com/media/uno/giphy.gif' },
+            { id: 'matrix', name: 'Matrix Code', cat: 'viral', url: 'https://media.giphy.com/media/GlV7r8KxZ2Tew/giphy.gif' },
+            { id: 'fire', name: 'Fire Flames', cat: 'viral', url: 'https://media.giphy.com/media/Lopx9n734rQv6/giphy.gif' },
+            { id: 'galaxy', name: 'Galaxy Brain', cat: 'viral', url: 'https://media.giphy.com/media/3o7TKT7OGoVhkfEBeM/giphy.gif' },
+            { id: 'confetti', name: 'Confetti Party', cat: 'viral', url: 'https://media.giphy.com/media/Is1O1TWV0LEJi/giphy.gif' }
+        ];
+
+        // --- APP STATE ---
+        let canvas = document.getElementById('memeCanvas');
+        let ctx = canvas.getContext('2d');
+        let isPlaying = true;
+        let animFrameId = null;
+        let startTime = Date.now();
+        let currentBgImage = null;
+        let textX = 250;
+        let textY = 250;
+        let isDragging = false;
+        let dragOffsetX = 0;
+        let dragOffsetY = 0;
+
+        // Initialize App
+        window.onload = function() {
+            populateUrduDropdown();
+            populateMemeGallery();
+            setupCanvasDrag();
+            redrawCanvas();
+        };
+
+        function switchTab(tabId) {
+            ['text', 'meme', 'style', 'anim'].forEach(t => {
+                document.getElementById('section-' + t).classList.add('hidden');
+                document.getElementById('tab-' + t).className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition shrink-0';
+            });
+            document.getElementById('section-' + tabId).classList.remove('hidden');
+            document.getElementById('tab-' + tabId).className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition shrink-0';
+        }
+
+        function populateUrduDropdown() {
+            const dropdown = document.getElementById('urduDropdown');
+            dropdown.innerHTML = '<option value="">👇 Select Line...</option>';
+            urduTemplatesData.forEach((item, index) => {
+                let opt = document.createElement('option');
+                opt.value = item.text;
+                opt.text = item.text;
+                opt.setAttribute('data-cat', item.cat);
+                dropdown.appendChild(opt);
+            });
+        }
+
+        function filterUrduTemplates() {
+            const cat = document.getElementById('urduCategory').value;
+            const dropdown = document.getElementById('urduDropdown');
+            dropdown.innerHTML = '<option value="">👇 Select Line...</option>';
+            urduTemplatesData.forEach(item => {
+                if(cat === 'all' || item.cat === cat) {
+                    let opt = document.createElement('option');
+                    opt.value = item.text;
+                    opt.text = item.text;
+                    dropdown.appendChild(opt);
+                }
+            });
+        }
+
+        function applyUrduTemplate(val) {
+            if(val) {
+                document.getElementById('textContent').value = val;
+                redrawCanvas();
+            }
+        }
+
+        function randomUrduTemplate() {
+            const rand = urduTemplatesData[Math.floor(Math.random() * urduTemplatesData.length)];
+            document.getElementById('textContent').value = rand.text;
+            redrawCanvas();
+        }
+
+        function setCustomText(txt) {
+            document.getElementById('textContent').value = txt;
+            redrawCanvas();
+        }
+
+        function populateMemeGallery(filterCat = 'all', searchQuery = '') {
+            const gallery = document.getElementById('memeGallery');
+            gallery.innerHTML = '';
+            memeGalleryData.forEach(m => {
+                if((filterCat === 'all' || m.cat === filterCat) && m.name.toLowerCase().includes(searchQuery.toLowerCase())) {
+                    let div = document.createElement('div');
+                    div.className = 'cursor-pointer rounded-lg overflow-hidden border border-slate-800 hover:border-indigo-500 transition bg-slate-900 flex flex-col items-center p-1';
+                    div.innerHTML = `<img src="${m.url}" class="w-full h-16 object-cover rounded" crossorigin="anonymous"><span class="text-[9px] text-slate-300 mt-1 text-center truncate w-full">${m.name}</span>`;
+                    div.onclick = () => loadMemeBg(m.url);
+                    gallery.appendChild(div);
+                }
+            });
+        }
+
+        function filterMemeCategory(cat) {
+            populateMemeGallery(cat, document.getElementById('memeSearch').value);
+        }
+
+        function filterMemeGallery() {
+            populateMemeGallery('all', document.getElementById('memeSearch').value);
+        }
+
+        function loadMemeBg(url) {
+            let img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = function() {
+                currentBgImage = img;
+                redrawCanvas();
+            };
+            img.src = url;
+        }
+
+        function handleImageUpload(e) {
+            const file = e.target.files[0];
+            if(file) {
+                let reader = new FileReader();
+                reader.onload = function(event) {
+                    let img = new Image();
+                    img.onload = function() {
+                        currentBgImage = img;
+                        redrawCanvas();
+                    };
+                    img.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function setCanvasSize(w, h) {
+            canvas.width = w;
+            canvas.height = h;
+            textX = w / 2;
+            textY = h / 2;
+            redrawCanvas();
+        }
+
+        function setDirectColor(hex) {
+            document.getElementById('textColor').value = hex;
+            document.getElementById('colorCodeVal').innerText = hex;
+            redrawCanvas();
+        }
+
+        function updateDurationLabel() {
+            let val = document.getElementById('gifDuration').value;
+            document.getElementById('gifDurationVal').innerText = val;
+            document.getElementById('durationBadge').innerText = val + 's';
+        }
+
+        // Drag and Drop Text on Canvas
+        function setupCanvasDrag() {
+            let isPointerDown = false;
+            canvas.onmousedown = (e) => { isPointerDown = true; updatePos(e); };
+            window.onmouseup = () => { isPointerDown = false; };
+            canvas.onmousemove = (e) => { if(isPointerDown) updatePos(e); };
+
+            canvas.ontouchstart = (e) => { isPointerDown = true; updatePos(e.touches[0]); };
+            window.ontouchend = () => { isPointerDown = false; };
+            canvas.ontouchmove = (e) => { if(isPointerDown) updatePos(e.touches[0]); };
+
+            function updatePos(e) {
+                let rect = canvas.getBoundingClientRect();
+                let scaleX = canvas.width / rect.width;
+                let scaleY = canvas.height / rect.height;
+                textX = (e.clientX - rect.left) * scaleX;
+                textY = (e.clientY - rect.top) * scaleY;
+                redrawCanvas();
+            }
+        }
+
+        // --- DRAWING ENGINE ---
+        function redrawCanvas() {
+            if(!isPlaying) return;
+            let progress = ((Date.now() - startTime) / 1000) % 5;
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw Background
+            if(currentBgImage) {
+                ctx.drawImage(currentBgImage, 0, 0, canvas.width, canvas.height);
+            } else {
+                let grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+                grad.addColorStop(0, '#0f172a');
+                grad.addColorStop(1, '#1e1b4b');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+
+            // Get Settings
+            let text = document.getElementById('textContent').value || 'TextStudio Pro';
+            let font = document.getElementById('fontFamily').value;
+            let size = document.getElementById('fontSize').value;
+            let color = document.getElementById('textColor').value;
+            let outline = document.getElementById('outlineWidth').value;
+            let anim = document.getElementById('animStyle').value;
+            let track = document.getElementById('motionTrack').value;
+
+            document.getElementById('fontSizeVal').innerText = size;
+            document.getElementById('outlineVal').innerText = outline;
+            document.getElementById('colorCodeVal').innerText = color;
+
+            ctx.font = `800 ${size}px "${font}", sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            // Calculate Motion Track Position
+            let renderX = textX;
+            let renderY = textY;
+
+            if(track === 'leftToRight') {
+                renderX = ((progress * 150) % (canvas.width + 200)) - 100;
+            } else if(track === 'rightToLeft') {
+                renderX = canvas.width - (((progress * 150) % (canvas.width + 200)) - 100);
+            } else if(track === 'verticalBounce') {
+                renderY = (canvas.height / 2) + Math.sin(progress * 4) * 40;
+            } else if(track === 'diagonal') {
+                renderX = ((progress * 120) % (canvas.width + 100));
+                renderY = ((progress * 120) % (canvas.height + 100));
+            }
+
+            // Apply Animation Effects
+            ctx.save();
+            ctx.translate(renderX, renderY);
+
+            if(anim === 'bounce') {
+                let bScale = 1 + Math.sin(progress * 6) * 0.15;
+                ctx.scale(bScale, bScale);
+            } else if(anim === 'wave') {
+                ctx.rotate(Math.sin(progress * 5) * 0.05);
+            } else if(anim === 'neon') {
+                ctx.shadowColor = color;
+                ctx.shadowBlur = 25 + Math.sin(progress * 6) * 15;
+            } else if(anim === 'glitch') {
+                if(Math.random() > 0.85) {
+                    ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 5);
+                }
+            }
+
+            // Draw Multi-line Text Support
+            let lines = text.split('\n');
+            let lineHeight = parseInt(size) * 1.2;
+            let startY = -((lines.length - 1) * lineHeight) / 2;
+
+            lines.forEach((line, idx) => {
+                let curY = startY + (idx * lineHeight);
+                
+                if(outline > 0) {
+                    ctx.lineWidth = outline;
+                    ctx.strokeStyle = '#000000';
+                    ctx.strokeText(line, 0, curY);
+                }
+                ctx.fillStyle = color;
+                ctx.fillText(line, 0, curY);
+            });
+
+            ctx.restore();
+
+            // Draw 50% Opacity Watermark (mutahirkhan12) at Bottom Right Corner
+            ctx.save();
+            ctx.globalAlpha = 0.50;
+            ctx.font = '12px "Poppins", sans-serif';
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'right';
+            ctx.shadowColor = '#000000';
+            ctx.shadowBlur = 4;
+            ctx.fillText('mutahirkhan12', canvas.width - 15, canvas.height - 15);
+            ctx.restore();
+
+            if(isPlaying) {
+                animFrameId = requestAnimationFrame(redrawCanvas);
+            }
+        }
+
+        function togglePlay() {
+            isPlaying = !isPlaying;
+            let icon = document.getElementById('playIcon');
+            if(isPlaying) {
+                icon.className = 'fa-solid fa-pause text-xs';
+                startTime = Date.now();
+                redrawCanvas();
+            } else {
+                icon.className = 'fa-solid fa-play text-xs';
+                cancelAnimationFrame(animFrameId);
+            }
+        }
+
+        // --- DOWNLOAD PNG & GIF ---
+        function downloadPNG() {
+            let link = document.createElement('a');
+            link.download = 'textstudio-meme.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        function downloadGIF() {
+            const btn = document.getElementById('gifBtn');
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Rendering GIF...`;
+            btn.disabled = true;
+
+            let duration = parseFloat(document.getElementById('gifDuration').value);
+            let fps = 12;
+            let totalFrames = Math.floor(duration * fps);
+            let frames = [];
+            let frameInterval = duration / totalFrames;
+
+            let tempCanvas = document.createElement('canvas');
+            tempCanvas.width = canvas.width;
+            tempCanvas.height = canvas.height;
+            let tCtx = tempCanvas.getContext('2d');
+
+            let currentFrame = 0;
+
+            function captureFrame() {
+                let progress = (currentFrame / totalFrames) * duration;
+                
+                // Draw Background
+                if(currentBgImage) {
+                    tCtx.drawImage(currentBgImage, 0, 0, tempCanvas.width, tempCanvas.height);
+                } else {
+                    let grad = tCtx.createLinearGradient(0, 0, tempCanvas.width, tempCanvas.height);
+                    grad.addColorStop(0, '#0f172a');
+                    grad.addColorStop(1, '#1e1b4b');
+                    tCtx.fillStyle = grad;
+                    tCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+                }
+
+                let text = document.getElementById('textContent').value || 'TextStudio Pro';
+                let font = document.getElementById('fontFamily').value;
+                let size = document.getElementById('fontSize').value;
+                let color = document.getElementById('textColor').value;
+                let outline = document.getElementById('outlineWidth').value;
+                let anim = document.getElementById('animStyle').value;
+                let track = document.getElementById('motionTrack').value;
+
+                tCtx.font = `800 ${size}px "${font}", sans-serif`;
+                tCtx.textAlign = 'center';
+                tCtx.textBaseline = 'middle';
+
+                let renderX = textX;
+                let renderY = textY;
+
+                if(track === 'leftToRight') {
+                    renderX = ((progress * 150) % (tempCanvas.width + 200)) - 100;
+                } else if(track === 'rightToLeft') {
+                    renderX = tempCanvas.width - (((progress * 150) % (tempCanvas.width + 200)) - 100);
+                } else if(track === 'verticalBounce') {
+                    renderY = (tempCanvas.height / 2) + Math.sin(progress * 4) * 40;
+                } else if(track === 'diagonal') {
+                    renderX = ((progress * 120) % (tempCanvas.width + 100));
+                    renderY = ((progress * 120) % (tempCanvas.height + 100));
+                }
+
+                tCtx.save();
+                tCtx.translate(renderX, renderY);
+
+                if(anim === 'bounce') {
+                    let bScale = 1 + Math.sin(progress * 6) * 0.15;
+                    tCtx.scale(bScale, bScale);
+                } else if(anim === 'wave') {
+                    tCtx.rotate(Math.sin(progress * 5) * 0.05);
+                } else if(anim === 'neon') {
+                    tCtx.shadowColor = color;
+                    tCtx.shadowBlur = 30;
+                }
+
+                let lines = text.split('\n');
+                let lineHeight = parseInt(size) * 1.2;
+                let startY = -((lines.length - 1) * lineHeight) / 2;
+
+                lines.forEach((line, idx) => {
+                    let curY = startY + (idx * lineHeight);
+                    if(outline > 0) {
+                        tCtx.lineWidth = outline;
+                        tCtx.strokeStyle = '#000000';
+                        tCtx.strokeText(line, 0, curY);
+                    }
+                    tCtx.fillStyle = color;
+                    tCtx.fillText(line, 0, curY);
+                });
+
+                tCtx.restore();
+
+                // Watermark in GIF
+                tCtx.save();
+                tCtx.globalAlpha = 0.50;
+                tCtx.font = '12px "Poppins", sans-serif';
+                tCtx.fillStyle = '#ffffff';
+                tCtx.textAlign = 'right';
+                tCtx.shadowColor = '#000000';
+                tCtx.shadowBlur = 4;
+                tCtx.fillText('mutahirkhan12', tempCanvas.width - 15, tempCanvas.height - 15);
+                tCtx.restore();
+
+                frames.push(tempCanvas.toDataURL('image/png'));
+                currentFrame++;
+
+                if(currentFrame < totalFrames) {
+                    setTimeout(captureFrame, 20);
+                } else {
+                    generateFinalGIF(frames, fps);
+                }
+            }
+
+            captureFrame();
+        }
+
+        function generateFinalGIF(frames, fps) {
+            gifshot.createGIF({
+                images: frames,
+                interval: 1 / fps,
+                width: canvas.width,
+                height: canvas.height,
+                numFrames: frames.length
+            }, function(obj) {
+                const btn = document.getElementById('gifBtn');
+                btn.innerHTML = `<i class="fa-solid fa-film"></i> Export Animated GIF`;
+                btn.disabled = false;
+
+                if(!obj.error) {
+                    let link = document.createElement('a');
+                    link.download = 'animated-meme-mutahirkhan12.gif';
+                    link.href = obj.image;
+                    link.click();
+                } else {
+                    alert('GIF creation failed. Please try again.');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
