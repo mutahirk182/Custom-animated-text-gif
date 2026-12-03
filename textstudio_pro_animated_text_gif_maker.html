@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TextStudio Pro — Animated Text to GIF & PNG Maker</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts for Rich Typography Options -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Comic+Neue:ital,wght@0,400;0,700;1,400;1,700&family=Fira+Code:wght@400;600;700&family=Inter:wght@400;600;700;800&family=Montserrat:ital,wght@0,400;0,700;0,900;1,700&family=Pacifico&family=Playfair+Display:ital,wght@0,400;0,700;1,700&family=Poppins:ital,wght@0,400;0,600;0,800;1,600&display=swap" rel="stylesheet" />
+
+  <!-- gif.js for Client-Side GIF Encoding -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            studio: {
+              950: '#09090b',
+              900: '#111114',
+              850: '#18181c',
+              800: '#202026',
+              700: '#2e2e36',
+              accent: '#6366f1',
+              accentHover: '#4f46e5',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom Scrollbar for Dark Studio Feel */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #111114;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2e2e36;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #4b4b57;
+    }
+
+    /* Checkerboard Transparency Pattern */
+    .checkerboard {
+      background-color: #18181c;
+      background-image:
+        linear-gradient(45deg, #24242b 25%, transparent 25%),
+        linear-gradient(-45deg, #24242b 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #24242b 75%),
+        linear-gradient(-45deg, transparent 75%, #24242b 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    }
+
+    /* Custom Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #2e2e36;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #6366f1;
+      border: 2px solid #ffffff;
+      margin-top: -5px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+      transition: transform 0.1s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Color Input Styling */
+    input[type="color"] {
+      -webkit-appearance: none;
+      border: none;
+      padding: 0;
+      background: none;
+      cursor: pointer;
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+    input[type="color"]::-webkit-color-swatch {
+      border: 1px solid #3f3f46;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body class="bg-studio-950 text-zinc-100 font-sans antialiased selection:bg-indigo-500 selection:text-white flex flex-col min-h-screen lg:h-screen lg:overflow-hidden">
+
+  <!-- Top Header Bar -->
+  <header class="h-14 bg-studio-900 border-b border-studio-800 px-4 flex items-center justify-between shrink-0 z-20">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-sm sm:text-base font-bold tracking-tight text-white flex items-center gap-2">
+          TextStudio <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">GIF & PNG</span>
+        </h1>
+        <p class="text-[11px] text-zinc-400 hidden sm:block">Custom Animated Typography & Sticker Generator</p>
+      </div>
+    </div>
+
+    <!-- Canvas Size Presets & Quick Actions -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <div class="flex items-center gap-1.5 bg-studio-850 border border-studio-700 rounded-xl px-2.5 py-1.5">
+        <svg class="w-4 h-4 text-zinc-400 hidden sm:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+        </svg>
+        <select id="canvasPreset" aria-label="Canvas Size Preset" class="bg-transparent text-xs sm:text-sm text-zinc-200 font-medium focus:outline-none cursor-pointer">
+          <option value="800x450" class="bg-studio-900">800 × 450 (Landscape 16:9)</option>
+          <option value="600x600" class="bg-studio-900">600 × 600 (Square 1:1)</option>
+          <option value="1080x1920" class="bg-studio-900">1080 × 1920 (Story 9:16)</option>
+          <option value="800x250" class="bg-studio-900">800 × 250 (Banner / Header)</option>
+          <option value="512x512" class="bg-studio-900">512 × 512 (Sticker / Discord)</option>
+        </select>
+      </div>
+
+      <button id="btnReset" title="Reset All Settings" class="p-2 rounded-xl bg-studio-850 hover:bg-studio-800 border border-studio-700 text-zinc-300 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace Container -->
+  <div class="flex-1 flex flex-col lg:flex-row lg:overflow-hidden">
+
+    <!-- LEFT SIDEBAR: Text & Visual Styling Controls -->
+    <aside class="w-full lg:w-[360px] bg-studio-900 border-b lg:border-b-0 lg:border-r border-studio-800 flex flex-col shrink-0 lg:h-full">
+      <!-- Sidebar Tabs -->
+      <div class="grid grid-cols-3 border-b border-studio-800 bg-studio-950/40 p-1.5 gap-1 shrink-0">
+        <button data-tab="text" class="tab-btn active py-2 px-3 rounded-lg text-xs font-semibold bg-studio-800 text-white shadow transition">
+          Text & Font
+        </button>
+        <button data-tab="style" class="tab-btn py-2 px-3 rounded-lg text-xs font-semibold text-zinc-400 hover:text-zinc-200 transition">
+          Color & Glow
+        </button>
+        <button data-tab="bg" class="tab-btn py-2 px-3 rounded-lg text-xs font-semibold text-zinc-400 hover:text-zinc-200 transition">
+          Background
+        </button>
+      </div>
+
+      <!-- Scrollable Controls Area -->
+      <div class="p-4 space-y-5 overflow-y-auto flex-1 max-h-[420px] lg:max-h-none">
+
+        <!-- TAB 1: TEXT & FONT -->
+        <div id="tab-text" class="tab-panel space-y-5">
+          <!-- Custom Text Input -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="textInput" class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Your Custom Text</label>
+              <span class="text-[11px] text-zinc-500">Multi-line supported</span>
+            </div>
+            <textarea id="textInput" rows="3" placeholder="Type something awesome..." class="w-full bg-studio-850 border border-studio-700 focus:border-indigo-500 rounded-xl p-3 text-sm text-white placeholder-zinc-500 focus:outline-none transition resize-none">CREATE MAGIC
+WITH TEXT</textarea>
+          </div>
+
+          <!-- Font Family Selector -->
+          <div>
+            <label for="fontFamily" class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Font Family</label>
+            <select id="fontFamily" class="w-full bg-studio-850 border border-studio-700 focus:border-indigo-500 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none cursor-pointer">
+              <option value="Poppins" style="font-family: 'Poppins', sans-serif;">Poppins (Modern Geometric)</option>
+              <option value="Montserrat" style="font-family: 'Montserrat', sans-serif;">Montserrat (Bold Display)</option>
+              <option value="Bebas Neue" style="font-family: 'Bebas Neue', cursive;">Bebas Neue (Tall Impact)</option>
+              <option value="Pacifico" style="font-family: 'Pacifico', cursive;">Pacifico (Brush Script)</option>
+              <option value="Playfair Display" style="font-family: 'Playfair Display', serif;">Playfair Display (Luxury Serif)</option>
+              <option value="Fira Code" style="font-family: 'Fira Code', monospace;">Fira Code (Developer Mono)</option>
+              <option value="Comic Neue" style="font-family: 'Comic Neue', cursive;">Comic Neue (Playful Rounded)</option>
+              <option value="Inter" style="font-family: 'Inter', sans-serif;">Inter (Clean UI Sans)</option>
+            </select>
+          </div>
+
+          <!-- Formatting & Alignment Row -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <span class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Style</span>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button id="toggleBold" type="button" class="py-2 rounded-xl border border-indigo-500 bg-indigo-500/20 text-indigo-300 font-bold text-sm transition">
+                  B
+                </button>
+                <button id="toggleItalic" type="button" class="py-2 rounded-xl border border-studio-700 bg-studio-850 text-zinc-400 italic font-serif text-sm transition">
+                  I
+                </button>
+              </div>
+            </div>
+            <div>
+              <span class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Alignment</span>
+              <div class="grid grid-cols-3 gap-1 bg-studio-850 p-1 rounded-xl border border-studio-700">
+                <button data-align="left" class="align-btn py-1.5 rounded-lg text-zinc-400 hover:text-white flex justify-center transition" title="Align Left">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h10M4 18h14"/></svg>
+                </button>
+                <button data-align="center" class="align-btn active py-1.5 rounded-lg bg-studio-700 text-white flex justify-center transition" title="Align Center">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M7 12h10M5 18h14"/></svg>
+                </button>
+                <button data-align="right" class="align-btn py-1.5 rounded-lg text-zinc-400 hover:text-white flex justify-center transition" title="Align Right">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M10 12h10M6 18h14"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Typography Sliders -->
+          <div class="space-y-4 pt-1">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-zinc-300 font-medium">Font Size</span>
+                <span id="valFontSize" class="text-indigo-400 font-mono">68px</span>
+              </div>
+              <input id="fontSize" type="range" min="20" max="180" value="68" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-zinc-300 font-medium">Letter Spacing</span>
+                <span id="valLetterSpacing" class="text-indigo-400 font-mono">2px</span>
+              </div>
+              <input id="letterSpacing" type="range" min="-5" max="30" value="2" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-zinc-300 font-medium">Line Height</span>
+                <span id="valLineHeight" class="text-indigo-400 font-mono">1.20</span>
+              </div>
+              <input id="lineHeight" type="range" min="0.8" max="2.2" step="0.05" value="1.2" class="w-full" />
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: COLOR, OUTLINE & GLOW -->
+        <div id="tab-style" class="tab-panel hidden space-y-5">
+          <!-- Text Fill Mode -->
+          <div>
+            <span class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">Text Fill Mode</span>
+            <div class="grid grid-cols-2 gap-2">
+              <button data-fill="solid" class="fill-mode-btn py-2 px-3 rounded-xl border border-studio-700 bg-studio-850 text-xs font-semibold text-zinc-300 transition">
+                Solid Color
+              </button>
+              <button data-fill="gradient" class="fill-mode-btn active py-2 px-3 rounded-xl border border-indigo-500 bg-indigo-500/20 text-xs font-semibold text-indigo-300 transition">
+                Gradient Fill
+              </button>
+            </div>
+          </div>
+
+          <!-- Solid Color Picker -->
+          <div id="solidFillControls" class="hidden bg-studio-850 p-3 rounded-xl border border-studio-700 flex items-center justify-between">
+            <span class="text-xs font-medium text-zinc-300">Text Color</span>
+            <div class="flex items-center gap-2">
+              <span id="hexTextSolid" class="text-xs font-mono text-zinc-400">#FFFFFF</span>
+              <input id="textColorSolid" type="color" value="#ffffff" class="w-9 h-9 rounded-lg" />
+            </div>
+          </div>
+
+          <!-- Gradient Fill Pickers -->
+          <div id="gradientFillControls" class="bg-studio-850 p-3.5 rounded-xl border border-studio-700 space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] text-zinc-400 mb-1">Start Color</label>
+                <div class="flex items-center gap-2 bg-studio-900 p-1.5 rounded-lg border border-studio-700">
+                  <input id="textGradStart" type="color" value="#38bdf8" class="w-7 h-7" />
+                  <span id="hexGradStart" class="text-xs font-mono text-zinc-300">#38BDF8</span>
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] text-zinc-400 mb-1">End Color</label>
+                <div class="flex items-center gap-2 bg-studio-900 p-1.5 rounded-lg border border-studio-700">
+                  <input id="textGradEnd" type="color" value="#e879f9" class="w-7 h-7" />
+                  <span id="hexGradEnd" class="text-xs font-mono text-zinc-300">#E879F9</span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-zinc-400">Gradient Angle</span>
+                <span id="valGradAngle" class="text-indigo-400 font-mono">45°</span>
+              </div>
+              <input id="textGradAngle" type="range" min="0" max="360" value="45" class="w-full" />
+            </div>
+          </div>
+
+          <!-- Text Outline / Stroke -->
+          <div class="bg-studio-850 p-3.5 rounded-xl border border-studio-700 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-zinc-200">Text Outline / Stroke</span>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input id="strokeEnabled" type="checkbox" class="sr-only peer" />
+                <div class="w-9 h-5 bg-studio-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-500"></div>
+              </label>
+            </div>
+            <div id="strokeControls" class="space-y-3 opacity-50 pointer-events-none transition">
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-zinc-400">Outline Color</span>
+                <input id="strokeColor" type="color" value="#09090b" class="w-8 h-8" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-zinc-400">Stroke Width</span>
+                  <span id="valStrokeWidth" class="text-indigo-400 font-mono">4px</span>
+                </div>
+                <input id="strokeWidth" type="range" min="1" max="20" value="4" class="w-full" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Drop Shadow / Neon Glow -->
+          <div class="bg-studio-850 p-3.5 rounded-xl border border-studio-700 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-zinc-200">Neon Glow / Shadow</span>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input id="glowEnabled" type="checkbox" checked class="sr-only peer" />
+                <div class="w-9 h-5 bg-studio-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-500"></div>
+              </label>
+            </div>
+            <div id="glowControls" class="space-y-3 transition">
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-zinc-400">Glow / Shadow Color</span>
+                <input id="glowColor" type="color" value="#818cf8" class="w-8 h-8" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-zinc-400">Blur Radius</span>
+                  <span id="valGlowBlur" class="text-indigo-400 font-mono">22px</span>
+                </div>
+                <input id="glowBlur" type="range" min="0" max="60" value="22" class="w-full" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: BACKGROUND SETTINGS -->
+        <div id="tab-bg" class="tab-panel hidden space-y-5">
+          <div>
+            <span class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">Background Type</span>
+            <div class="grid grid-cols-3 gap-2">
+              <button data-bg="transparent" class="bg-mode-btn active py-2 px-2 rounded-xl border border-indigo-500 bg-indigo-500/20 text-xs font-semibold text-indigo-300 transition">
+                Transparent
+              </button>
+              <button data-bg="solid" class="bg-mode-btn py-2 px-2 rounded-xl border border-studio-700 bg-studio-850 text-xs font-semibold text-zinc-300 transition">
+                Solid
+              </button>
+              <button data-bg="gradient" class="bg-mode-btn py-2 px-2 rounded-xl border border-studio-700 bg-studio-850 text-xs font-semibold text-zinc-300 transition">
+                Gradient
+              </button>
+            </div>
+          </div>
+
+          <!-- Transparent Info Box -->
+          <div id="bgTransparentInfo" class="bg-indigo-500/10 border border-indigo-500/30 rounded-xl p-3.5 text-xs text-indigo-200 space-y-1.5">
+            <p class="font-semibold flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+              Alpha Transparency Enabled
+            </p>
+            <p class="text-indigo-200/80 leading-relaxed">
+              Your PNG and GIF exports will have a see-through background—ideal for video overlays, stickers, and websites.
+            </p>
+          </div>
+
+          <!-- Solid Background Controls -->
+          <div id="bgSolidControls" class="hidden bg-studio-850 p-3.5 rounded-xl border border-studio-700 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-zinc-300">Background Color</span>
+              <input id="bgColorSolid" type="color" value="#0f172a" class="w-9 h-9" />
+            </div>
+            <!-- Quick Swatches -->
+            <div>
+              <span class="block text-[11px] text-zinc-400 mb-2">Quick Swatches</span>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" data-swatch="#09090b" class="bg-swatch w-7 h-7 rounded-lg bg-[#09090b] border border-zinc-600"></button>
+                <button type="button" data-swatch="#ffffff" class="bg-swatch w-7 h-7 rounded-lg bg-white border border-zinc-400"></button>
+                <button type="button" data-swatch="#1e1b4b" class="bg-swatch w-7 h-7 rounded-lg bg-[#1e1b4b] border border-zinc-600"></button>
+                <button type="button" data-swatch="#064e3b" class="bg-swatch w-7 h-7 rounded-lg bg-[#064e3b] border border-zinc-600"></button>
+                <button type="button" data-swatch="#4c0519" class="bg-swatch w-7 h-7 rounded-lg bg-[#4c0519] border border-zinc-600"></button>
+                <button type="button" data-swatch="#00ff00" class="bg-swatch w-7 h-7 rounded-lg bg-[#00ff00] border border-zinc-600" title="Chroma Green"></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Gradient Background Controls -->
+          <div id="bgGradientControls" class="hidden bg-studio-850 p-3.5 rounded-xl border border-studio-700 space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] text-zinc-400 mb-1">Color 1</label>
+                <input id="bgGradStart" type="color" value="#0f172a" class="w-full h-9" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-zinc-400 mb-1">Color 2</label>
+                <input id="bgGradEnd" type="color" value="#311042" class="w-full h-9" />
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-zinc-400">Angle</span>
+                <span id="valBgGradAngle" class="text-indigo-400 font-mono">135°</span>
+              </div>
+              <input id="bgGradAngle" type="range" min="0" max="360" value="135" class="w-full" />
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- CENTER STAGE: Live Canvas Preview + Timeline -->
+    <main class="flex-1 flex flex-col bg-studio-950 relative min-w-0">
+
+      <!-- Canvas Preview Viewport -->
+      <div id="canvasViewport" class="flex-1 flex items-center justify-center p-4 sm:p-8 overflow-hidden relative">
+        <!-- Canvas Container with Checkerboard -->
+        <div id="canvasFrame" class="checkerboard rounded-2xl shadow-2xl shadow-black/80 ring-1 ring-white/10 overflow-hidden flex items-center justify-center transition-all duration-200">
+          <canvas id="previewCanvas" class="block max-w-full max-h-full"></canvas>
+        </div>
+
+        <!-- Floating Dimensions Badge -->
+        <div class="absolute top-3 left-4 bg-studio-900/90 backdrop-blur border border-studio-800 px-3 py-1 rounded-full text-[11px] font-mono text-zinc-400">
+          <span id="badgeDimensions">800 × 450 px</span> • <span id="badgeAnimName" class="text-indigo-400">Wave</span>
+        </div>
+      </div>
+
+      <!-- Playback Scrubber Bar -->
+      <div class="bg-studio-900/95 border-t border-studio-800 px-4 py-3 flex items-center gap-3 shrink-0">
+        <button id="btnPlayPause" class="w-9 h-9 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center shadow transition shrink-0" title="Play / Pause Animation">
+          <!-- Pause Icon (default playing) -->
+          <svg id="iconPause" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z"/></svg>
+          <!-- Play Icon -->
+          <svg id="iconPlay" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+
+        <div class="flex-1 flex items-center gap-3">
+          <span id="timeCurrent" class="text-xs font-mono text-zinc-400 w-10 text-right">0.0s</span>
+          <input id="timelineScrubber" type="range" min="0" max="1" step="0.005" value="0" class="flex-1" />
+          <span id="timeTotal" class="text-xs font-mono text-zinc-400 w-10">2.0s</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT PANEL: Animation Presets & Export Actions -->
+    <aside class="w-full lg:w-[330px] bg-studio-900 border-t lg:border-t-0 lg:border-l border-studio-800 flex flex-col justify-between shrink-0 lg:h-full overflow-y-auto">
+      <div class="p-4 space-y-5">
+        <!-- Animation Presets Grid -->
+        <div>
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Animation Effect</h2>
+            <span class="text-[11px] text-indigo-400 font-medium">9 Presets</span>
+          </div>
+
+          <div id="animationGrid" class="grid grid-cols-3 lg:grid-cols-2 gap-2">
+            <button data-anim="none" class="anim-card py-2.5 px-3 rounded-xl border border-studio-700 bg-studio-850 hover:border-zinc-500 text-left transition">
+              <div class="text-xs font-semibold text-zinc-200">Static</div>
+              <div class="text-[10px] text-zinc-500">No motion</div>
+            </button>
+
+            <button data-anim="wave" class="anim-card active py-2.5 px-3 rounded-xl border border-indigo-500 bg-indigo-500/20 text-left transition">
+              <div class="text-xs font-semibold text-indigo-200">Wave</div>
+              <div class="text-[10px] text-indigo-300/70">Smooth sine</div>
+            </button>
+
+            <button data-anim="typewriter" class="anim-card py-2.5 px-3 rounded-xl border border-studio-700 bg-studio-850 hover:border-zinc-500 text-left transition">
+              <div class="text-xs font-semibold text-zinc-200">Typewriter</div>
+              <div class="text-[10px] text-zinc-500">Cursor reveal</div>
+            </button>
+
+            <button data-anim="bounce" class="anim-card py-2.5 px-3 rounded-xl border border-studio-700 bg-studio-850 hover:border-zinc-500 text-left transition">
+              <div class="text-xs font-semibold text-zinc-200">Bounce Pop</div>
+              <div class="text-[10px] text-zinc-500">Elastic letters</div>
+            </button>
+
+            <button data-anim="neon" class="anim-card py-2.5 px-3 rounded-xl border border-studio-700 bg-studio-850 hover:border-zinc-500 text-left transition">
+              <div class="text-xs font-semibold text-zinc-200">Neon Pulse</div>
+              <div class="text-[10px] text-zinc-500">Electric flicker</div>
+            </button>
+
+            <button data-anim="glitch" class="anim-card py-2.5 px-3 rounded-xl border border-studio-700 bg-studio-850 hover:border-zinc-500 text-left transition">
+              <div class="text-xs font-semibold text-zinc-200">Glitch</div>
+              <div class="text-[10px] text-zinc-500">RGB shift</div>
+            </button>
+
+            <button data-anim="float" class="anim-card py-2.5 px-3 rounded-xl border border-studio-700 bg-studio-850 hover:border-zinc-500 text-left transition">
+              <div class="text-xs font-semibold text-zinc-200">Slide & Float</div>
+              <div class="text-[10px] text-zinc-500">Gentle drift</div>
+            </button>
+
+            <button data-anim="rainbow" class="anim-card py-2.5 px-3 rounded-xl border border-studio-700 bg-studio-850 hover:border-zinc-500 text-left transition">
+              <div class="text-xs font-semibold text-zinc-200">Rainbow</div>
+              <div class="text-[10px] text-zinc-500">Hue cycle</div>
+            </button>
+
+            <button data-anim="heartbeat" class="anim-card py-2.5 px-3 rounded-xl border border-studio-700 bg-studio-850 hover:border-zinc-500 text-left transition">
+              <div class="text-xs font-semibold text-zinc-200">Heartbeat</div>
+              <div class="text-[10px] text-zinc-500">Zoom pulse</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Timing & Speed Controls -->
+        <div class="bg-studio-850 p-3.5 rounded-xl border border-studio-700 space-y-3.5">
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-zinc-300 font-medium">Animation Intensity / Speed</span>
+              <span id="valAnimSpeed" class="text-indigo-400 font-mono">1.0x</span>
+            </div>
+            <input id="animSpeed" type="range" min="0.5" max="2.5" step="0.1" value="1.0" class="w-full" />
+          </div>
+
+          <div>
+            <label for="loopDuration" class="block text-xs text-zinc-300 font-medium mb-1.5">Loop Duration (GIF Length)</label>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button data-dur="1.5" class="dur-btn py-1.5 rounded-lg border border-studio-700 bg-studio-900 text-xs font-mono text-zinc-400 transition">1.5s</button>
+              <button data-dur="2.0" class="dur-btn active py-1.5 rounded-lg border border-indigo-500 bg-indigo-500/20 text-xs font-mono text-indigo-300 transition">2.0s</button>
+              <button data-dur="3.0" class="dur-btn py-1.5 rounded-lg border border-studio-700 bg-studio-900 text-xs font-mono text-zinc-400 transition">3.0s</button>
+              <button data-dur="4.0" class="dur-btn py-1.5 rounded-lg border border-studio-700 bg-studio-900 text-xs font-mono text-zinc-400 transition">4.0s</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXPORT PANEL (Pinned at Bottom of Right Sidebar) -->
+      <div class="p-4 bg-studio-950/60 border-t border-studio-800 space-y-2.5">
+        <div class="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1">Export & Download</div>
+
+        <!-- Download PNG Button -->
+        <button id="btnExportPNG" class="w-full py-3 px-4 rounded-xl bg-studio-800 hover:bg-studio-700 border border-studio-600 text-white font-semibold text-sm flex items-center justify-center gap-2 transition active:scale-[0.99]">
+          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Download PNG (Current Frame)
+        </button>
+
+        <!-- Download GIF Button -->
+        <button id="btnExportGIF" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-500 hover:to-pink-500 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/25 transition active:scale-[0.99]">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" />
+          </svg>
+          Download Animated GIF
+        </button>
+
+        <!-- GIF Rendering Progress Bar (Hidden until active) -->
+        <div id="gifProgressContainer" class="hidden pt-1 space-y-1.5">
+          <div class="flex justify-between text-xs">
+            <span id="gifProgressLabel" class="text-indigo-300 font-medium">Capturing frames...</span>
+            <span id="gifProgressPercent" class="font-mono text-white">0%</span>
+          </div>
+          <div class="w-full h-2 bg-studio-800 rounded-full overflow-hidden">
+            <div id="gifProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-pink-500 w-0 transition-all duration-150"></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Toast Notification Container (Replaces alert) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    /**
+     * TextStudio Pro — Core Application Logic
+     * Handles real-time HTML5 Canvas typography rendering, 9 procedural animations,
+     * responsive preview scaling, PNG snapshots, and multi-frame transparent GIF encoding.
+     */
+
+    // =========================================================================
+    // 1. APPLICATION STATE
+    // =========================================================================
+    const defaultState = {
+      text: 'CREATE MAGIC\nWITH TEXT',
+      fontFamily: 'Poppins',
+      fontSize: 68,
+      letterSpacing: 2,
+      lineHeight: 1.2,
+      bold: true,
+      italic: false,
+      align: 'center',
+
+      fillMode: 'gradient', // 'solid' | 'gradient'
+      textColorSolid: '#ffffff',
+      textGradStart: '#38bdf8',
+      textGradEnd: '#e879f9',
+      textGradAngle: 45,
+
+      strokeEnabled: false,
+      strokeColor: '#09090b',
+      strokeWidth: 4,
+
+      glowEnabled: true,
+      glowColor: '#818cf8',
+      glowBlur: 22,
+
+      bgMode: 'transparent', // 'transparent' | 'solid' | 'gradient'
+      bgColorSolid: '#0f172a',
+      bgGradStart: '#0f172a',
+      bgGradEnd: '#311042',
+      bgGradAngle: 135,
+
+      width: 800,
+      height: 450,
+
+      animation: 'wave',
+      animSpeed: 1.0,
+      duration: 2.0, // seconds
+      isPlaying: true,
+      progress: 0 // 0.0 to 1.0 normalized loop phase
+    };
+
+    let state = { ...defaultState };
+    let lastTimestamp = 0;
+    let isExporting = false;
+    let gifWorkerBlobUrl = null;
+
+    // =========================================================================
+    // 2. DOM ELEMENT REFERENCES
+    // =========================================================================
+    const canvas = document.getElementById('previewCanvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const canvasFrame = document.getElementById('canvasFrame');
+    const canvasViewport = document.getElementById('canvasViewport');
+
+    // =========================================================================
+    // 3. TOAST NOTIFICATION HELPER (Never uses alert)
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = {
+        info: 'bg-studio-800 border-studio-600 text-white',
+        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+        error: 'bg-rose-950/95 border-rose-500/50 text-rose-200'
+      };
+      toast.className = `px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2.5 backdrop-blur transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // =========================================================================
+    // 4. RESPONSIVE CANVAS SIZING
+    // =========================================================================
+    function resizeCanvasStage() {
+      canvas.width = state.width;
+      canvas.height = state.height;
+
+      const padding = window.innerWidth < 640 ? 32 : 64;
+      const availW = Math.max(240, canvasViewport.clientWidth - padding);
+      const availH = Math.max(180, canvasViewport.clientHeight - padding);
+
+      const scale = Math.min(availW / state.width, availH / state.height, 1);
+      const displayW = Math.round(state.width * scale);
+      const displayH = Math.round(state.height * scale);
+
+      canvasFrame.style.width = `${displayW}px`;
+      canvasFrame.style.height = `${displayH}px`;
+      canvas.style.width = `${displayW}px`;
+      canvas.style.height = `${displayH}px`;
+
+      document.getElementById('badgeDimensions').textContent = `${state.width} × ${state.height} px`;
+      renderFrame(ctx, state.width, state.height, state.progress);
+    }
+
+    window.addEventListener('resize', resizeCanvasStage);
+
+    // =========================================================================
+    // 5. GRADIENT & HELPER UTILITIES
+    // =========================================================================
+    function createAngledGradient(targetCtx, width, height, angleDeg, colorStart, colorEnd) {
+      const rad = (angleDeg - 90) * (Math.PI / 180);
+      const cx = width / 2;
+      const cy = height / 2;
+      const len = Math.abs(width * Math.cos(rad)) + Math.abs(height * Math.sin(rad));
+      const x1 = cx - (Math.cos(rad) * len) / 2;
+      const y1 = cy - (Math.sin(rad) * len) / 2;
+      const x2 = cx + (Math.cos(rad) * len) / 2;
+      const y2 = cy + (Math.sin(rad) * len) / 2;
+
+      const grad = targetCtx.createLinearGradient(x1, y1, x2, y2);
+      grad.addColorStop(0, colorStart);
+      grad.addColorStop(1, colorEnd);
+      return grad;
+    }
+
+    // =========================================================================
+    // 6. CORE CANVAS RENDERING ENGINE (Supports both Live Preview & GIF Export)
+    // =========================================================================
+    function renderFrame(targetCtx, width, height, t, options = {}) {
+      // Clear canvas completely
+      targetCtx.clearRect(0, 0, width, height);
+
+      // 1. Draw Background
+      if (state.bgMode === 'solid') {
+        targetCtx.fillStyle = state.bgColorSolid;
+        targetCtx.fillRect(0, 0, width, height);
+      } else if (state.bgMode === 'gradient') {
+        targetCtx.fillStyle = createAngledGradient(
+          targetCtx,
+          width,
+          height,
+          state.bgGradAngle,
+          state.bgGradStart,
+          state.bgGradEnd
+        );
+        targetCtx.fillRect(0, 0, width, height);
+      } else if (options.transparentKeyColor) {
+        // When exporting transparent GIF, fill background with chroma-key color
+        targetCtx.fillStyle = options.transparentKeyColor;
+        targetCtx.fillRect(0, 0, width, height);
+      }
+
+      const rawText = state.text || ' ';
+      const lines = rawText.split('\n');
+      const fontStyle = `${state.italic ? 'italic ' : ''}${state.bold ? 'bold ' : ''}${state.fontSize}px "${state.fontFamily}", sans-serif`;
+      targetCtx.font = fontStyle;
+      targetCtx.textBaseline = 'middle';
+
+      const lineHeightPx = state.fontSize * state.lineHeight;
+      const totalBlockHeight = lines.length * lineHeightPx;
+      const startY = (height - totalBlockHeight) / 2 + lineHeightPx / 2;
+
+      // Animation global phase (adjusted by speed multiplier, keeping integer cycles for seamless loops)
+      const speedCycles = Math.max(1, Math.round(state.animSpeed));
+      const phase = t * Math.PI * 2 * speedCycles;
+
+      // Global transforms (Heartbeat / Float)
+      targetCtx.save();
+      if (state.animation === 'heartbeat') {
+        const beat = 1 + 0.12 * Math.pow(Math.sin(phase), 2) * Math.sin(phase * 2);
+        targetCtx.translate(width / 2, height / 2);
+        targetCtx.scale(beat, beat);
+        targetCtx.translate(-width / 2, -height / 2);
+      } else if (state.animation === 'float') {
+        const offsetY = Math.sin(phase) * (state.fontSize * 0.22);
+        const tilt = Math.sin(phase) * 0.03;
+        targetCtx.translate(width / 2, height / 2 + offsetY);
+        targetCtx.rotate(tilt);
+        targetCtx.translate(-width / 2, -height / 2);
+      }
+
+      // Typewriter character limit calculation
+      const totalChars = rawText.replace(/\n/g, '').length;
+      let visibleCharLimit = totalChars;
+      let showCursor = false;
+
+      if (state.animation === 'typewriter') {
+        if (t < 0.65) {
+          visibleCharLimit = Math.floor((t / 0.65) * (totalChars + 1));
+          showCursor = true;
+        } else if (t < 0.88) {
+          visibleCharLimit = totalChars;
+          showCursor = Math.floor(t * 12) % 2 === 0;
+        } else {
+          // Quick erase back to start for clean loop
+          const eraseProgress = (t - 0.88) / 0.12;
+          visibleCharLimit = Math.max(0, Math.floor((1 - eraseProgress) * totalChars));
+          showCursor = true;
+        }
+      }
+
+      let globalCharIndex = 0;
+
+      // Iterate over each line of text
+      lines.forEach((line, lineIdx) => {
+        const chars = Array.from(line);
+        // Measure total line width including letter spacing
+        const charWidths = chars.map((ch) => targetCtx.measureText(ch).width);
+        const totalLineWidth =
+          charWidths.reduce((acc, w) => acc + w, 0) +
+          Math.max(0, chars.length - 1) * state.letterSpacing;
+
+        let cursorX;
+        const marginX = width * 0.08;
+        if (state.align === 'left') {
+          cursorX = marginX;
+        } else if (state.align === 'right') {
+          cursorX = width - marginX - totalLineWidth;
+        } else {
+          cursorX = (width - totalLineWidth) / 2;
+        }
+
+        const lineY = startY + lineIdx * lineHeightPx;
+
+        // Render character by character for per-letter animations & letter-spacing
+        chars.forEach((char, charIdx) => {
+          const charW = charWidths[charIdx];
+          const charCenterX = cursorX + charW / 2;
+
+          // Check Typewriter visibility
+          if (state.animation === 'typewriter' && globalCharIndex >= visibleCharLimit) {
+            if (globalCharIndex === visibleCharLimit && showCursor) {
+              drawCursorBar(targetCtx, cursorX, lineY, state.fontSize);
+            }
+            globalCharIndex++;
+            cursorX += charW + state.letterSpacing;
+            return;
+          }
+
+          targetCtx.save();
+
+          let offsetX = 0;
+          let offsetY = 0;
+          let charScale = 1;
+          let charAlpha = 1;
+          let dynamicHue = null;
+
+          // Per-character animations
+          if (state.animation === 'wave') {
+            offsetY = Math.sin(phase - globalCharIndex * 0.45) * (state.fontSize * 0.22);
+          } else if (state.animation === 'bounce') {
+            const localPhase = (phase - globalCharIndex * 0.35);
+            const bounceVal = Math.abs(Math.sin(localPhase));
+            offsetY = -bounceVal * (state.fontSize * 0.32);
+            charScale = 0.9 + bounceVal * 0.22;
+          } else if (state.animation === 'rainbow') {
+            dynamicHue = ((t * 360 * speedCycles) + globalCharIndex * 22) % 360;
+          }
+
+          targetCtx.translate(charCenterX + offsetX, lineY + offsetY);
+          targetCtx.scale(charScale, charScale);
+          targetCtx.globalAlpha = charAlpha;
+
+          // Configure Fill Style
+          if (dynamicHue !== null) {
+            targetCtx.fillStyle = `hsl(${dynamicHue}, 92%, 62%)`;
+          } else if (state.fillMode === 'gradient') {
+            targetCtx.fillStyle = createAngledGradient(
+              targetCtx,
+              width,
+              height,
+              state.textGradAngle,
+              state.textGradStart,
+              state.textGradEnd
+            );
+          } else {
+            targetCtx.fillStyle = state.textColorSolid;
+          }
+
+          // Configure Neon Glow / Drop Shadow
+          if (state.glowEnabled) {
+            let blurAmount = state.glowBlur;
+            if (state.animation === 'neon') {
+              // Flickering neon pulse
+              const pulse = 0.5 + 0.5 * Math.sin(phase * 2);
+              const flicker = Math.sin(t * 47) > 0.85 ? 0.3 : 1;
+              blurAmount = state.glowBlur * (0.4 + 0.9 * pulse) * flicker;
+            }
+            targetCtx.shadowColor = state.glowColor;
+            targetCtx.shadowBlur = blurAmount;
+            targetCtx.shadowOffsetX = 0;
+            targetCtx.shadowOffsetY = 0;
+          } else {
+            targetCtx.shadowBlur = 0;
+          }
+
+          // Glitch Effect (Draws Cyan & Magenta Chromatic Aberration Layers)
+          if (state.animation === 'glitch') {
+            const glitchTrigger = Math.sin(t * 31 + lineIdx * 3) > 0.35;
+            if (glitchTrigger) {
+              const shiftX = Math.sin(t * 73 + globalCharIndex) * (state.fontSize * 0.08);
+              const shiftY = Math.cos(t * 59) * (state.fontSize * 0.03);
+
+              targetCtx.save();
+              targetCtx.fillStyle = 'rgba(0, 255, 255, 0.85)';
+              targetCtx.fillText(char, -charW / 2 - shiftX, shiftY);
+              targetCtx.fillStyle = 'rgba(255, 0, 110, 0.85)';
+              targetCtx.fillText(char, -charW / 2 + shiftX, -shiftY);
+              targetCtx.restore();
+            }
+          }
+
+          // Draw Outline / Stroke if enabled
+          if (state.strokeEnabled && state.strokeWidth > 0) {
+            targetCtx.lineJoin = 'round';
+            targetCtx.miterLimit = 2;
+            targetCtx.lineWidth = state.strokeWidth;
+            targetCtx.strokeStyle = state.strokeColor;
+            targetCtx.strokeText(char, -charW / 2, 0);
+          }
+
+          // Draw Main Character Fill
+          targetCtx.fillText(char, -charW / 2, 0);
+
+          targetCtx.restore();
+
+          globalCharIndex++;
+          cursorX += charW + state.letterSpacing;
+        });
+
+        // Draw Typewriter cursor at end of line if all chars on this line are visible
+        if (
+          state.animation === 'typewriter' &&
+          showCursor &&
+          globalCharIndex === visibleCharLimit &&
+          lineIdx === lines.length - 1
+        ) {
+          drawCursorBar(targetCtx, cursorX + 4, lineY, state.fontSize);
+        }
+      });
+
+      targetCtx.restore();
+    }
+
+    function drawCursorBar(targetCtx, x, y, fontSize) {
+      targetCtx.save();
+      targetCtx.fillStyle = state.fillMode === 'solid' ? state.textColorSolid : state.textGradStart;
+      targetCtx.fillRect(x, y - fontSize * 0.42, Math.max(3, fontSize * 0.06), fontSize * 0.84);
+      targetCtx.restore();
+    }
+
+    // =========================================================================
+    // 7. REAL-TIME ANIMATION LOOP
+    // =========================================================================
+    function animationLoop(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const deltaSec = (timestamp - lastTimestamp) / 1000;
+      lastTimestamp = timestamp;
+
+      if (state.isPlaying && !isExporting && state.animation !== 'none') {
+        state.progress = (state.progress + deltaSec / state.duration) % 1;
+        updateTimelineUI();
+      }
+
+      if (!isExporting) {
+        renderFrame(ctx, state.width, state.height, state.progress);
+      }
+
+      requestAnimationFrame(animationLoop);
+    }
+
+    function updateTimelineUI() {
+      const scrubber = document.getElementById('timelineScrubber');
+      scrubber.value = state.progress.toFixed(3);
+      document.getElementById('timeCurrent').textContent = `${(state.progress * state.duration).toFixed(1)}s`;
+      document.getElementById('timeTotal').textContent = `${state.duration.toFixed(1)}s`;
+    }
+
+    // =========================================================================
+    // 8. EXPORT TO PNG (High-Resolution Snapshot)
+    // =========================================================================
+    document.getElementById('btnExportPNG').addEventListener('click', () => {
+      try {
+        // Render clean current frame
+        renderFrame(ctx, state.width, state.height, state.progress);
+        const dataUrl = canvas.toDataURL('image/png');
+        const link = document.createElement('a');
+        const safeName = (state.text.trim().split('\n')[0] || 'textstudio')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .slice(0, 24);
+        link.download = `${safeName || 'textstudio'}.png`;
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        showToast('PNG downloaded successfully!', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to export PNG.', 'error');
+      }
+    });
+
+    // =========================================================================
+    // 9. EXPORT TO ANIMATED GIF (Inline Web Worker + Transparency Support)
+    // =========================================================================
+    async function getGifWorkerUrl() {
+      if (gifWorkerBlobUrl) return gifWorkerBlobUrl;
+      const response = await fetch('https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.worker.js');
+      const workerCode = await response.text();
+      const blob = new Blob([workerCode], { type: 'application/javascript' });
+      gifWorkerBlobUrl = URL.createObjectURL(blob);
+      return gifWorkerBlobUrl;
+    }
+
+    document.getElementById('btnExportGIF').addEventListener('click', async () => {
+      if (isExporting) return;
+
+      const btnGif = document.getElementById('btnExportGIF');
+      const progressBox = document.getElementById('gifProgressContainer');
+      const progressBar = document.getElementById('gifProgressBar');
+      const progressPercent = document.getElementById('gifProgressPercent');
+      const progressLabel = document.getElementById('gifProgressLabel');
+
+      try {
+        isExporting = true;
+        btnGif.disabled = true;
+        btnGif.classList.add('opacity-60', 'cursor-not-allowed');
+        progressBox.classList.remove('hidden');
+        progressBar.style.width = '0%';
+        progressPercent.textContent = '0%';
+        progressLabel.textContent = 'Initializing GIF encoder...';
+
+        const workerScript = await getGifWorkerUrl();
+
+        // Use pure magenta chroma key when transparent background is active
+        const isTransparent = state.bgMode === 'transparent';
+        const transparentHexString = '#ff00ff';
+        const transparentHexNumber = 0xff00ff;
+
+        const gif = new GIF({
+          workers: 2,
+          quality: 10,
+          width: state.width,
+          height: state.height,
+          workerScript: workerScript,
+          transparent: isTransparent ? transparentHexNumber : null
+        });
+
+        // Offscreen canvas for frame rendering
+        const offCanvas = document.createElement('canvas');
+        offCanvas.width = state.width;
+        offCanvas.height = state.height;
+        const offCtx = offCanvas.getContext('2d', { willReadFrequently: true });
+
+        // 24 FPS for smooth yet lightweight GIFs
+        const fps = 24;
+        const totalFrames = state.animation === 'none' ? 1 : Math.max(12, Math.round(state.duration * fps));
+        const frameDelayMs = Math.round(1000 / fps);
+
+        progressLabel.textContent = `Rendering ${totalFrames} frames...`;
+
+        for (let i = 0; i < totalFrames; i++) {
+          const frameProgress = i / totalFrames;
+          renderFrame(offCtx, state.width, state.height, frameProgress, {
+            transparentKeyColor: isTransparent ? transparentHexString : null
+          });
+
+          // If transparent, clean anti-aliased fringes against the chroma-key color
+          if (isTransparent) {
+            const imgData = offCtx.getImageData(0, 0, state.width, state.height);
+            const data = imgData.data;
+            for (let p = 0; p < data.length; p += 4) {
+              // Snap semi-transparent edge pixels cleanly to avoid pink halo
+              const r = data[p];
+              const g = data[p + 1];
+              const b = data[p + 2];
+              if (r > 235 && g < 35 && b > 235) {
+                data[p] = 255;
+                data[p + 1] = 0;
+                data[p + 2] = 255;
+              }
+            }
+            offCtx.putImageData(imgData, 0, 0);
+          }
+
+          gif.addFrame(offCtx, { copy: true, delay: frameDelayMs });
+
+          const capturePct = Math.round(((i + 1) / totalFrames) * 50);
+          progressBar.style.width = `${capturePct}%`;
+          progressPercent.textContent = `${capturePct}%`;
+
+          // Yield to UI thread periodically so browser remains responsive
+          if (i % 6 === 0) {
+            await new Promise((r) => setTimeout(r, 0));
+          }
+        }
+
+        progressLabel.textContent = 'Encoding GIF file...';
+
+        gif.on('progress', (p) => {
+          const totalPct = 50 + Math.round(p * 50);
+          progressBar.style.width = `${totalPct}%`;
+          progressPercent.textContent = `${totalPct}%`;
+        });
+
+        gif.on('finished', (blob) => {
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          const safeName = (state.text.trim().split('\n')[0] || 'animated-text')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .slice(0, 24);
+          link.download = `${safeName || 'animated-text'}.gif`;
+          link.href = url;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+          isExporting = false;
+          btnGif.disabled = false;
+          btnGif.classList.remove('opacity-60', 'cursor-not-allowed');
+          progressBox.classList.add('hidden');
+          showToast('Animated GIF downloaded!', 'success');
+        });
+
+        gif.render();
+      } catch (err) {
+        console.error('GIF Export Error:', err);
+        isExporting = false;
+        btnGif.disabled = false;
+        btnGif.classList.remove('opacity-60', 'cursor-not-allowed');
+        progressBox.classList.add('hidden');
+        showToast('Error generating GIF. Please try again.', 'error');
+      }
+    });
+
+    // =========================================================================
+    // 10. UI EVENT BINDINGS & CONTROLS
+    // =========================================================================
+    // Sidebar Tabs
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          b.classList.remove('active', 'bg-studio-800', 'text-white', 'shadow');
+          b.classList.add('text-zinc-400');
+        });
+        btn.classList.add('active', 'bg-studio-800', 'text-white', 'shadow');
+        btn.classList.remove('text-zinc-400');
+
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-panel').forEach((panel) => {
+          panel.classList.toggle('hidden', panel.id !== `tab-${target}`);
+        });
+      });
+    });
+
+    // Text & Typography Inputs
+    document.getElementById('textInput').addEventListener('input', (e) => {
+      state.text = e.target.value;
+    });
+
+    document.getElementById('fontFamily').addEventListener('change', (e) => {
+      state.fontFamily = e.target.value;
+    });
+
+    document.getElementById('fontSize').addEventListener('input', (e) => {
+      state.fontSize = Number(e.target.value);
+      document.getElementById('valFontSize').textContent = `${state.fontSize}px`;
+    });
+
+    document.getElementById('letterSpacing').addEventListener('input', (e) => {
+      state.letterSpacing = Number(e.target.value);
+      document.getElementById('valLetterSpacing').textContent = `${state.letterSpacing}px`;
+    });
+
+    document.getElementById('lineHeight').addEventListener('input', (e) => {
+      state.lineHeight = Number(e.target.value);
+      document.getElementById('valLineHeight').textContent = state.lineHeight.toFixed(2);
+    });
+
+    // Bold & Italic Toggles
+    const btnBold = document.getElementById('toggleBold');
+    btnBold.addEventListener('click', () => {
+      state.bold = !state.bold;
+      btnBold.classList.toggle('border-indigo-500', state.bold);
+      btnBold.classList.toggle('bg-indigo-500/20', state.bold);
+      btnBold.classList.toggle('text-indigo-300', state.bold);
+      btnBold.classList.toggle('border-studio-700', !state.bold);
+      btnBold.classList.toggle('bg-studio-850', !state.bold);
+      btnBold.classList.toggle('text-zinc-400', !state.bold);
+    });
+
+    const btnItalic = document.getElementById('toggleItalic');
+    btnItalic.addEventListener('click', () => {
+      state.italic = !state.italic;
+      btnItalic.classList.toggle('border-indigo-500', state.italic);
+      btnItalic.classList.toggle('bg-indigo-500/20', state.italic);
+      btnItalic.classList.toggle('text-indigo-300', state.italic);
+      btnItalic.classList.toggle('border-studio-700', !state.italic);
+      btnItalic.classList.toggle('bg-studio-850', !state.italic);
+      btnItalic.classList.toggle('text-zinc-400', !state.italic);
+    });
+
+    // Text Alignment Buttons
+    document.querySelectorAll('.align-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.align-btn').forEach((b) => {
+          b.classList.remove('active', 'bg-studio-700', 'text-white');
+          b.classList.add('text-zinc-400');
+        });
+        btn.classList.add('active', 'bg-studio-700', 'text-white');
+        btn.classList.remove('text-zinc-400');
+        state.align = btn.dataset.align;
+      });
+    });
+
+    // Fill Mode (Solid vs Gradient)
+    document.querySelectorAll('.fill-mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.fill-mode-btn').forEach((b) => {
+          b.classList.remove('active', 'border-indigo-500', 'bg-indigo-500/20', 'text-indigo-300');
+          b.classList.add('border-studio-700', 'bg-studio-850', 'text-zinc-300');
+        });
+        btn.classList.add('active', 'border-indigo-500', 'bg-indigo-500/20', 'text-indigo-300');
+        btn.classList.remove('border-studio-700', 'bg-studio-850', 'text-zinc-300');
+
+        state.fillMode = btn.dataset.fill;
+        document.getElementById('solidFillControls').classList.toggle('hidden', state.fillMode !== 'solid');
+        document.getElementById('gradientFillControls').classList.toggle('hidden', state.fillMode !== 'gradient');
+      });
+    });
+
+    document.getElementById('textColorSolid').addEventListener('input', (e) => {
+      state.textColorSolid = e.target.value;
+      document.getElementById('hexTextSolid').textContent = e.target.value.toUpperCase();
+    });
+
+    document.getElementById('textGradStart').addEventListener('input', (e) => {
+      state.textGradStart = e.target.value;
+      document.getElementById('hexGradStart').textContent = e.target.value.toUpperCase();
+    });
+
+    document.getElementById('textGradEnd').addEventListener('input', (e) => {
+      state.textGradEnd = e.target.value;
+      document.getElementById('hexGradEnd').textContent = e.target.value.toUpperCase();
+    });
+
+    document.getElementById('textGradAngle').addEventListener('input', (e) => {
+      state.textGradAngle = Number(e.target.value);
+      document.getElementById('valGradAngle').textContent = `${state.textGradAngle}°`;
+    });
+
+    // Stroke / Outline Controls
+    document.getElementById('strokeEnabled').addEventListener('change', (e) => {
+      state.strokeEnabled = e.target.checked;
+      const box = document.getElementById('strokeControls');
+      box.classList.toggle('opacity-50', !state.strokeEnabled);
+      box.classList.toggle('pointer-events-none', !state.strokeEnabled);
+    });
+
+    document.getElementById('strokeColor').addEventListener('input', (e) => {
+      state.strokeColor = e.target.value;
+    });
+
+    document.getElementById('strokeWidth').addEventListener('input', (e) => {
+      state.strokeWidth = Number(e.target.value);
+      document.getElementById('valStrokeWidth').textContent = `${state.strokeWidth}px`;
+    });
+
+    // Glow / Shadow Controls
+    document.getElementById('glowEnabled').addEventListener('change', (e) => {
+      state.glowEnabled = e.target.checked;
+      const box = document.getElementById('glowControls');
+      box.classList.toggle('opacity-50', !state.glowEnabled);
+      box.classList.toggle('pointer-events-none', !state.glowEnabled);
+    });
+
+    document.getElementById('glowColor').addEventListener('input', (e) => {
+      state.glowColor = e.target.value;
+    });
+
+    document.getElementById('glowBlur').addEventListener('input', (e) => {
+      state.glowBlur = Number(e.target.value);
+      document.getElementById('valGlowBlur').textContent = `${state.glowBlur}px`;
+    });
+
+    // Background Mode Controls
+    document.querySelectorAll('.bg-mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.bg-mode-btn').forEach((b) => {
+          b.classList.remove('active', 'border-indigo-500', 'bg-indigo-500/20', 'text-indigo-300');
+          b.classList.add('border-studio-700', 'bg-studio-850', 'text-zinc-300');
+        });
+        btn.classList.add('active', 'border-indigo-500', 'bg-indigo-500/20', 'text-indigo-300');
+        btn.classList.remove('border-studio-700', 'bg-studio-850', 'text-zinc-300');
+
+        state.bgMode = btn.dataset.bg;
+        document.getElementById('bgTransparentInfo').classList.toggle('hidden', state.bgMode !== 'transparent');
+        document.getElementById('bgSolidControls').classList.toggle('hidden', state.bgMode !== 'solid');
+        document.getElementById('bgGradientControls').classList.toggle('hidden', state.bgMode !== 'gradient');
+      });
+    });
+
+    document.getElementById('bgColorSolid').addEventListener('input', (e) => {
+      state.bgColorSolid = e.target.value;
+    });
+
+    document.querySelectorAll('.bg-swatch').forEach((swatch) => {
+      swatch.addEventListener('click', () => {
+        const col = swatch.dataset.swatch;
+        state.bgColorSolid = col;
+        document.getElementById('bgColorSolid').value = col;
+      });
+    });
+
+    document.getElementById('bgGradStart').addEventListener('input', (e) => {
+      state.bgGradStart = e.target.value;
+    });
+
+    document.getElementById('bgGradEnd').addEventListener('input', (e) => {
+      state.bgGradEnd = e.target.value;
+    });
+
+    document.getElementById('bgGradAngle').addEventListener('input', (e) => {
+      state.bgGradAngle = Number(e.target.value);
+      document.getElementById('valBgGradAngle').textContent = `${state.bgGradAngle}°`;
+    });
+
+    // Canvas Size Preset
+    document.getElementById('canvasPreset').addEventListener('change', (e) => {
+      const [w, h] = e.target.value.split('x').map(Number);
+      state.width = w;
+      state.height = h;
+      resizeCanvasStage();
+    });
+
+    // Animation Cards Selection
+    const animLabels = {
+      none: 'Static',
+      wave: 'Wave',
+      typewriter: 'Typewriter',
+      bounce: 'Bounce Pop',
+      neon: 'Neon Pulse',
+      glitch: 'Glitch',
+      float: 'Slide & Float',
+      rainbow: 'Rainbow',
+      heartbeat: 'Heartbeat'
+    };
+
+    document.querySelectorAll('.anim-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        document.querySelectorAll('.anim-card').forEach((c) => {
+          c.classList.remove('active', 'border-indigo-500', 'bg-indigo-500/20');
+          c.classList.add('border-studio-700', 'bg-studio-850');
+          c.querySelector('div:first-child').classList.replace('text-indigo-200', 'text-zinc-200');
+        });
+        card.classList.add('active', 'border-indigo-500', 'bg-indigo-500/20');
+        card.classList.remove('border-studio-700', 'bg-studio-850');
+        card.querySelector('div:first-child').classList.replace('text-zinc-200', 'text-indigo-200');
+
+        state.animation = card.dataset.anim;
+        state.progress = 0;
+        document.getElementById('badgeAnimName').textContent = animLabels[state.animation] || state.animation;
+      });
+    });
+
+    // Animation Speed & Duration
+    document.getElementById('animSpeed').addEventListener('input', (e) => {
+      state.animSpeed = Number(e.target.value);
+      document.getElementById('valAnimSpeed').textContent = `${state.animSpeed.toFixed(1)}x`;
+    });
+
+    document.querySelectorAll('.dur-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.dur-btn').forEach((b) => {
+          b.classList.remove('active', 'border-indigo-500', 'bg-indigo-500/20', 'text-indigo-300');
+          b.classList.add('border-studio-700', 'bg-studio-900', 'text-zinc-400');
+        });
+        btn.classList.add('active', 'border-indigo-500', 'bg-indigo-500/20', 'text-indigo-300');
+        btn.classList.remove('border-studio-700', 'bg-studio-900', 'text-zinc-400');
+
+        state.duration = Number(btn.dataset.dur);
+        updateTimelineUI();
+      });
+    });
+
+    // Play / Pause & Scrubber
+    const btnPlayPause = document.getElementById('btnPlayPause');
+    btnPlayPause.addEventListener('click', () => {
+      state.isPlaying = !state.isPlaying;
+      document.getElementById('iconPause').classList.toggle('hidden', !state.isPlaying);
+      document.getElementById('iconPlay').classList.toggle('hidden', state.isPlaying);
+    });
+
+    document.getElementById('timelineScrubber').addEventListener('input', (e) => {
+      state.isPlaying = false;
+      document.getElementById('iconPause').classList.add('hidden');
+      document.getElementById('iconPlay').classList.remove('hidden');
+      state.progress = Number(e.target.value);
+      updateTimelineUI();
+      renderFrame(ctx, state.width, state.height, state.progress);
+    });
+
+    // Reset Button
+    document.getElementById('btnReset').addEventListener('click', () => {
+      state = { ...defaultState };
+      document.getElementById('textInput').value = state.text;
+      document.getElementById('fontFamily').value = state.fontFamily;
+      document.getElementById('fontSize').value = state.fontSize;
+      document.getElementById('valFontSize').textContent = `${state.fontSize}px`;
+      document.getElementById('letterSpacing').value = state.letterSpacing;
+      document.getElementById('valLetterSpacing').textContent = `${state.letterSpacing}px`;
+      document.getElementById('lineHeight').value = state.lineHeight;
+      document.getElementById('valLineHeight').textContent = state.lineHeight.toFixed(2);
+      document.getElementById('canvasPreset').value = '800x450';
+      resizeCanvasStage();
+      showToast('Workspace reset to defaults.', 'info');
+    });
+
+    // =========================================================================
+    // 11. INITIALIZATION ON WINDOW LOAD
+    // =========================================================================
+    window.addEventListener('load', () => {
+      // Wait for Google Fonts to finish loading so initial canvas draw uses exact font metrics
+      document.fonts.ready.then(() => {
+        resizeCanvasStage();
+        updateTimelineUI();
+        requestAnimationFrame(animationLoop);
+      });
+    });
+  </script>
+</body>
+</html>
