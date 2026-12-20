@@ -1,1 +1,0 @@
-# Custom-animated-text-gif
