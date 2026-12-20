@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ur-Latn">
+<head>
+<meta charset="utf-8">
+<title>Alizey, Sorry</title>
+<meta name="claude:search" content="Alizey ke liye ek romantic, animated maafi ka page Roman Urdu mein. Dil ke toote hue hisse jodne, khat kholne, waade palatne aur aakhir mein maafi maangne ka interactive tajurba. Raat ke aasman jaisa gehra jamni rang, gulabi aur sunehri roshni, tairte hue dil.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1a0f24;--bg2:#2a1636;--rose:#ff6f91;--rose2:#ff9fb4;--gold:#f2c879;--ink:#fbeef2;--mute:#cdb3c3;--card:#2f1a3c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a0f24;--bg2:#2a1636;--ink:#fbeef2}}
+:root[data-theme="dark"]{--bg:#1a0f24;--bg2:#2a1636;--ink:#fbeef2}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg) 70%) var(--bg);color:var(--ink);font-family:"Nunito Sans",system-ui,sans-serif;line-height:1.7;overflow-x:hidden}
+canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+section{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:56px 22px;text-align:center}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;line-height:1.1;margin:0 0 14px}
+h1{font-size:clamp(2.6rem,9vw,4.6rem);letter-spacing:.01em}
+h2{font-size:clamp(2rem,6vw,3rem)}
+p{margin:0 0 12px;color:var(--mute);max-width:34rem}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.btn{background:linear-gradient(135deg,var(--rose),#e8457a);color:#2a0b18;font-weight:600;padding:14px 30px;border-radius:999px;font-size:1.05rem;box-shadow:0 8px 28px rgba(255,111,145,.35);transition:transform .2s}
+.btn:hover{transform:scale(1.05)}
+/* heart */
+#heart{width:min(62vw,260px);height:auto;margin:6px 0 22px;overflow:visible;filter:drop-shadow(0 0 18px rgba(255,111,145,.35))}
+#heart .half{transition:transform 1.4s cubic-bezier(.2,.9,.2,1);transform-box:fill-box}
+#heart .l{transform:translate(-14px,6px) rotate(-9deg);transform-origin:right center}
+#heart .r{transform:translate(14px,6px) rotate(9deg);transform-origin:left center}
+#heart.mended .half{transform:none}
+#heart.mended{animation:beat 1.2s ease-in-out 1.4s infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.09)}30%{transform:scale(1)}45%{transform:scale(1.06)}}
+#crack{stroke:var(--gold);stroke-width:2.5;fill:none;stroke-dasharray:6 5;transition:opacity 1s .9s}
+#heart.mended #crack{opacity:0}
+.gold{color:var(--gold)}
+#after{opacity:0;transform:translateY(8px);transition:all .8s 1.6s;pointer-events:none;margin-top:10px}
+#after.show{opacity:1;transform:none;pointer-events:auto}
+/* envelope */
+.env{position:relative;width:min(80vw,300px);height:190px;margin:10px auto 6px;cursor:pointer;background:none}
+.env .body{position:absolute;inset:40px 0 0;background:var(--card);border-radius:10px;border:1px solid rgba(242,200,121,.35);box-shadow:0 14px 40px rgba(0,0,0,.4)}
+.env .flap{position:absolute;left:0;right:0;top:40px;height:95px;background:#3b2250;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .8s;z-index:3;border-radius:10px 10px 0 0}
+.env .seal{position:absolute;left:50%;top:104px;transform:translateX(-50%);font-size:30px;z-index:4;transition:opacity .4s}
+.env.open .flap{transform:rotateX(180deg);z-index:0}
+.env.open .seal{opacity:0}
+.env .note{position:absolute;left:14px;right:14px;top:50px;height:120px;background:#fff4ea;border-radius:6px;z-index:1;transition:transform .9s .5s}
+.env.open .note{transform:translateY(-40px)}
+#letter{max-width:36rem;width:100%;text-align:left;background:#fff4ea;color:#3a1d2c;border-radius:14px;padding:28px 26px;font-family:"Cormorant Garamond",Georgia,serif;font-size:1.3rem;line-height:1.65;box-shadow:0 18px 50px rgba(0,0,0,.45);display:none;min-height:120px}
+#letter.show{display:block;animation:unfold .8s ease-out}
+@keyframes unfold{from{opacity:0;transform:scaleY(.6)}to{opacity:1;transform:none}}
+#letter p{color:#3a1d2c;max-width:none;margin:0 0 .7em;font-weight:500}
+.cur::after{content:"|";color:#d6336c;animation:bl .7s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;width:100%;max-width:760px;margin-top:18px}
+.card{perspective:800px;height:200px;background:none}
+.card .in{position:relative;width:100%;height:100%;transition:transform .7s;transform-style:preserve-3d}
+.card.flip .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;border:1px solid rgba(242,200,121,.3)}
+.front{background:var(--card);font-family:"Cormorant Garamond",serif;font-size:1.7rem;font-weight:700}
+.front span{font-size:2.2rem;margin-bottom:6px}
+.back{background:linear-gradient(160deg,#4a2358,#33183f);transform:rotateY(180deg);font-size:1rem;line-height:1.55}
+/* final */
+#choices{position:relative;height:150px;width:100%;max-width:420px;margin-top:18px}
+#yes{position:absolute;left:50%;top:10px;transform:translateX(-50%);font-size:1.25rem;padding:16px 36px;z-index:2}
+#no{position:absolute;left:50%;top:92px;transform:translateX(-50%);background:transparent;border:1px solid var(--mute);color:var(--mute);padding:9px 22px;border-radius:999px;transition:left .35s,top .35s,transform .35s}
+#win{display:none}
+#win.show{display:block;animation:unfold .9s}
+.fl{position:fixed;z-index:9;pointer-events:none;font-size:26px}
+footer{position:relative;z-index:1;text-align:center;padding:0 22px 36px;color:var(--mute);font-size:.9rem}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<section id="s1">
+  <svg id="heart" viewBox="-10 -10 220 200" role="img" aria-label="Toota hua dil">
+    <defs>
+      <path id="hp" d="M100 170 C20 110 0 70 0 45 C0 20 20 0 50 0 C75 0 92 15 100 32 C108 15 125 0 150 0 C180 0 200 20 200 45 C200 70 180 110 100 170Z"/>
+      <clipPath id="cl"><polygon points="-20,-20 100,-20 90,30 110,55 92,85 108,115 100,190 -20,190"/></clipPath>
+      <clipPath id="cr"><polygon points="100,-20 220,-20 220,190 100,190 108,115 92,85 110,55 90,30"/></clipPath>
+      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9fb4"/><stop offset="1" stop-color="#e8457a"/></linearGradient>
+    </defs>
+    <g class="half l"><use href="#hp" fill="url(#g)" clip-path="url(#cl)"/></g>
+    <g class="half r"><use href="#hp" fill="url(#g)" clip-path="url(#cr)"/></g>
+    <polyline id="crack" points="100,0 90,30 110,55 92,85 108,115 100,170"/>
+  </svg>
+  <h1>Alizey, meri jaan, ek baat kehni hai</h1>
+  <p>Mera dil tootay hue sheeshay jaisa hai, jab se aap naraz ho. Isay sirf aap jod sakti hain.</p>
+  <button class="btn" id="mend">Dil jodo</button>
+  <div id="after">
+    <p class="gold" style="margin:0 auto 14px">Dekha? Aap ke bina yeh adhoora tha.</p>
+    <button class="btn" id="go1">Mera khat kholo</button>
+  </div>
+</section>
+
+<section id="s2">
+  <h2>Alizey, aap ke liye ek khat</h2>
+  <p id="hint">Lifafay par dabayein.</p>
+  <button class="env" id="env" aria-label="Khat kholo"><div class="body"></div><div class="note"></div><div class="flap"></div><div class="seal">💌</div></button>
+  <div id="letter" aria-live="polite"></div>
+  <button class="btn" id="go2" style="display:none;margin-top:26px">Us raat ki baat bhi suno</button>
+</section>
+
+<section id="s3">
+  <h2>Us raat ka sach, aur mera waada</h2>
+  <p>Har card par dabayein.</p>
+  <div class="cards">
+    <button class="card"><div class="in"><div class="face front"><span>📵</span>Net band tha</div><div class="face back">Net band tha, lekin dil aap ke paas tha. Family ke saath hota hua bhi mera dhyan aap mein hi tha.</div></div></button>
+    <button class="card"><div class="in"><div class="face front"><span>💭</span>Aap ki yaad</div><div class="face back">Sach yeh hai ke aap se baat nahi ho rahi thi, is liye mujhe family ke saath bhi maza nahi aa raha tha.</div></div></button>
+    <button class="card"><div class="in"><div class="face front"><span>📩</span>Pehle bataunga</div><div class="face back">Ab jab bhi net band karunga, pehle aap ko bata dunga, taake aap ko intezaar na karna pade.</div></div></button>
+  </div>
+  <button class="btn" id="go3" style="margin-top:30px">Aakhri sawal</button>
+</section>
+
+<section id="s4">
+  <h2>Alizey, kya aap mujhe maaf karengi?</h2>
+  <p>Dil se sorry, meri Alizey.</p>
+  <div id="choices">
+    <button class="btn" id="yes">Haan, maaf kiya 💖</button>
+    <button id="no">Nahi</button>
+  </div>
+  <div id="win">
+    <h1 class="gold">Shukriya Alizey, meri jaan!</h1>
+    <p>Aap ne mera din nahi, meri poori zindagi sanwaar di. Main aap se bohat bohat mohabbat karta hun, hamesha.</p>
+  </div>
+</section>
+<footer>Sirf Alizey ke liye, dil se.</footer>
+
+<script>
+const $=s=>document.querySelector(s);
+const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+/* background hearts */
+const cv=$("#fx"),cx=cv.getContext("2d");let W,H,ps=[];
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+rs();addEventListener("resize",rs);
+for(let i=0;i<(reduce?0:28);i++)ps.push({x:Math.random()*2000,y:Math.random()*1200,s:8+Math.random()*16,v:.2+Math.random()*.5,d:Math.random()*6,c:Math.random()<.3?"242,200,121":"255,111,145"});
+function draw(t){cx.clearRect(0,0,W,H);
+ for(const p of ps){p.y-=p.v;if(p.y<-30){p.y=H+30;p.x=Math.random()*W}
+  const x=(p.x%W)+Math.sin(t/1500+p.d)*18;cx.save();cx.translate(x,p.y);cx.globalAlpha=.25;cx.fillStyle="rgba("+p.c+",1)";
+  const s=p.s/20;cx.scale(s,s);cx.beginPath();cx.moveTo(0,8);cx.bezierCurveTo(-14,-2,-10,-14,0,-6);cx.bezierCurveTo(10,-14,14,-2,0,8);cx.fill();cx.restore()}
+ requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+const go=id=>$(id).scrollIntoView({behavior:reduce?"auto":"smooth"});
+/* mend heart */
+$("#mend").onclick=()=>{$("#heart").classList.add("mended");$("#mend").style.display="none";$("#after").classList.add("show")};
+$("#go1").onclick=()=>go("#s2");
+/* letter */
+const lines=[
+"Meri pyari Alizey,",
+"Us raat main net band karke family ke saath tha, is liye aap se baat nahi kar saka. Mujhe pata hai aap ne intezaar kiya hoga, aur meri wajah se aap ka dil dukha. Yeh baat mujhe andar se tang karti hai.",
+"Aap meri jaan ho, meri zindagi ho, mera bachaw ho. Aap ke bina mera din adhoora aur raat lambi lagti hai.",
+"Mujhe aap ko pehle bata dena chahiye tha. Yeh koi bahana nahi, bas dil se sorry.",
+"Bas ek baar maaf kar do, meri jaan.",
+"Hamesha aap ka apna"];
+let opened=false;
+$("#env").onclick=async()=>{if(opened)return;opened=true;$("#env").classList.add("open");$("#hint").style.display="none";
+ await new Promise(r=>setTimeout(r,reduce?0:1300));const L=$("#letter");L.classList.add("show");
+ for(const t of lines){const p=document.createElement("p");L.appendChild(p);
+  if(reduce){p.textContent=t;continue}
+  p.classList.add("cur");for(const ch of t){p.textContent+=ch;await new Promise(r=>setTimeout(r,28))}
+  p.classList.remove("cur");await new Promise(r=>setTimeout(r,350))}
+ $("#go2").style.display="inline-block"};
+$("#go2").onclick=()=>go("#s3");
+document.querySelectorAll(".card").forEach(c=>c.onclick=()=>c.classList.toggle("flip"));
+$("#go3").onclick=()=>go("#s4");
+/* no button dodges */
+let dodge=0;const no=$("#no");
+function run(e){if(dodge>=6)return;e&&e.preventDefault();dodge++;
+ const b=$("#choices").getBoundingClientRect();
+ no.style.left=(15+Math.random()*70)+"%";no.style.top=(70+Math.random()*70)+"px";
+ if(dodge>=6){no.textContent="Achha chalo, Haan";no.onclick=()=>$("#yes").click()}}
+no.addEventListener("mouseenter",run);no.addEventListener("touchstart",run,{passive:false});no.addEventListener("click",run);
+/* yes */
+$("#yes").onclick=()=>{$("#choices").style.display="none";$("#s4 h2").style.display="none";$("#s4>p").style.display="none";$("#win").classList.add("show");
+ if(reduce)return;const em=["💖","💕","🌹","💗","✨","💞"];
+ for(let i=0;i<70;i++){const s=document.createElement("span");s.className="fl";s.textContent=em[i%em.length];
+  s.style.left=Math.random()*100+"vw";s.style.top="100vh";document.body.appendChild(s);
+  s.animate([{transform:"translateY(0) rotate(0)",opacity:1},{transform:"translateY(-"+(60+Math.random()*50)+"vh) rotate("+(Math.random()*360-180)+"deg)",opacity:0}],{duration:2200+Math.random()*2200,delay:Math.random()*900,easing:"ease-out"}).onfinish=()=>s.remove()}};
+</script>
+</body>
+</html>
